@@ -22,6 +22,21 @@ Zarr is a chunked, compressed array format. A Zarr store is a directory (or a bu
 
 [VirtualiZarr](https://virtualizarr.readthedocs.io/) presents existing files (for example netCDF) as one Zarr store without copying the data.
 
+## GeoZarr
+
+Zarr stores arrays, but it does not say where they are on Earth. [GeoZarr](https://github.com/zarr-developers/geozarr-spec) is a set of conventions, developed with the Open Geospatial Consortium (OGC), for writing this in a common way: the coordinate reference system, the georeferencing, and multiscale pyramids (overviews for fast display). The Sentinel products that ESA now publishes as Zarr are one of its main use cases. For data on a DGGS such as HEALPix, the grid is described in the Zarr metadata as well: see {doc}`healpix-grid4earth`.
+
+## Not only arrays: Parquet and GeoParquet
+
+[Apache Parquet](https://parquet.apache.org/) is to tables what Zarr is to arrays. It is a columnar, compressed format, cut into *row groups* (its chunks), with statistics in the metadata, so a reader fetches only the columns and the row groups it needs. Dask DataFrame reads a Parquet dataset in parallel, one partition per file or per row group.
+
+[GeoParquet](https://geoparquet.org/) adds geometries (points, lines, polygons) and their coordinate reference system. It is the cloud-optimised format for vector data, for example tracks, stations or coastlines.
+
+| Data | Cut into | Cloud-optimised format |
+|---|---|---|
+| Arrays (model output, satellite images) | chunks | Zarr, GeoZarr |
+| Tables and vectors (observations, tracks, polygons) | row groups, columns | Parquet, GeoParquet |
+
 ## Join the community
 
 Website: [pangeo.io](https://pangeo.io/) · GitHub: [pangeo-data](https://github.com/pangeo-data) · Forum: [discourse.pangeo.io](https://discourse.pangeo.io) · Gallery: [Pythia Cookbooks](https://cookbooks.projectpythia.org/)
