@@ -18,7 +18,7 @@ See the [registration page](https://tinaok.github.io/IMT-2026/users-getting-star
 
 Log in to [Pangeo@EOSC](https://pangeo-eosc.vm.fedcloud.eu/hub/login) first, then:
 
-[Launch the IMT 2026 environment]()
+[Launch the IMT 2026 environment](https://pangeo-eosc.vm.fedcloud.eu/hub/spawn?profile=only-choice&profile-option-only-choice--image--unlisted-choice=ghcr.io%2Fpangeo-fish%2Fpangeo-fish-notebook%3A2026.11.2&next=%2Fhub%2Fuser-redirect%2Fgit-pull%3Frepo%3Dhttps%253A%252F%252Fgithub.com%252Ftinaok%252FIMT-2026%26urlpath%3Dlab%252Ftree%252FIMT-2026%252Fdocs%252F01-glorys-xarray-dask-zarr-healpix.ipynb%26branch%3Dmain)
 
 (image `ghcr.io/pangeo-fish/pangeo-fish-notebook:2026.11.2`; clones this repository and opens the first notebook).
 
