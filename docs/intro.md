@@ -17,9 +17,9 @@ Lecture and hands-on alternate in every session.
 
 | Time | Session | Content |
 |---|---|---|
-| 9:30–10:45 | **S1 Cut the ocean** | Domain decomposition, MPI, halo exchange, Datarmor 2026 |
+| 9:30–10:45 | **S1 Cut the ocean** | Domain decomposition, MPI, halo exchange |
 | 10:45–11:00 | break | |
-| 11:00–12:15 | **S2 Cut the data** | Xarray, Dask chunks, Zarr, Pangeo |
+| 11:00–12:15 | **S2 Cut the data** | Xarray, chunks, Dask and its dashboard, Zarr, Pangeo |
 | 12:15–13:30 | lunch | |
 | 13:30–14:45 | **S3 Cut the Earth** | HEALPix, GRID4EARTH, pangeo-fish demo |
 | 14:45–15:00 | break | |

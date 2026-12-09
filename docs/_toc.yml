@@ -10,12 +10,15 @@ parts:
     chapters:
       - file: hands-on-1-cut-it-yourself
       - file: three-kinds-of-parallelism
-      - file: datarmor-slurm
       - file: mpi-humain
   - caption: Session 2 — Cut the data
     chapters:
       - file: 01-glorys-xarray-dask-zarr-healpix
         title: "GLORYS: Xarray, Dask, Zarr, HEALPix"
+      - file: chunking_introduction
+        title: "Data chunking"
+      - file: dask_introduction
+        title: "Dask and the dashboard"
       - file: pangeo
   - caption: Session 3 — Cut the Earth
     chapters:
