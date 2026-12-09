@@ -1,0 +1,78 @@
+# Registration (to do before the course)
+
+The hands-on sessions run in the cloud, on [Pangeo@EOSC](https://pangeo-data.github.io/pangeo-eosc/). **Please do the three steps below the evening before the course.** They are free and take about 15 minutes.
+
+::::{grid} 1 1 3 3
+:gutter: 3
+
+:::{grid-item-card} 1. EGI Check-in account
+:link: step1-egi
+:link-type: ref
+
+Sign in with ORCID (create one first if needed).
+:::
+
+:::{grid-item-card} 2. Join `vo.pangeo.eu`
+:link: step2-vo
+:link-type: ref
+
+Paste one sentence in the reason field. Approval is manual, so do it early.
+:::
+
+:::{grid-item-card} 3. Copernicus Marine account
+:link: step3-cmems
+:link-type: ref
+
+Needed to read the GLORYS ocean model. Check that you can log in.
+:::
+::::
+
+(step1-egi)=
+## Step 1: create an EGI Check-in account
+
+Pangeo@EOSC uses [EGI Check-in](https://www.egi.eu/service/check-in/) for login.
+
+1. If you do not have an [ORCID iD](https://orcid.org/), [register at ORCID](https://orcid.org/register) first (a few minutes).
+2. Follow the [EGI Check-in sign-up instructions](https://docs.egi.eu/users/aai/check-in/signup/). We recommend choosing **ORCID** as your login method.
+
+(step2-vo)=
+## Step 2: request membership of `vo.pangeo.eu`
+
+You must be a member of the Virtual Organisation `vo.pangeo.eu`.
+
+1. Signed in with the account from step 1, open the [enrolment URL](https://aai.egi.eu/auth/realms/id/account/#/enroll?groupPath=/vo.pangeo.eu).
+2. In the **"reason to join"** field, paste exactly this sentence:
+
+   ```text
+   Attend the IMT Atlantique course on distributed computing, December 2026
+   ```
+
+3. Check and click `Submit`.
+
+:::{warning}
+Requests are approved **by hand** by the lecturer. You cannot log in to Pangeo@EOSC until you are approved, so please apply **early**. EGI sends you an email when you are approved.
+:::
+
+(step3-cmems)=
+## Step 3: create a free Copernicus Marine account
+
+The notebook downloads ocean model data (GLORYS global ocean physics reanalysis) from the [Copernicus Marine Service](https://data.marine.copernicus.eu/).
+
+1. Register at [https://data.marine.copernicus.eu/register](https://data.marine.copernicus.eu/register) (an email address is enough; click the link in the confirmation email).
+2. Keep your **username** and **password**.
+3. Log in once at [https://data.marine.copernicus.eu/](https://data.marine.copernicus.eu/) to check that they work.
+
+In the first notebook you will be asked once for the username and password (`copernicusmarine.login()`). They are stored in `~/.copernicusmarine/.copernicusmarine-credentials` in your persistent home directory on Pangeo@EOSC.
+
+## Optional: accounts for Cubes and Clouds
+
+For the last part of the day ({doc}`cubes-and-clouds`, a free MOOC with a certificate), create free accounts on:
+
+- [EO College](https://eo-college.org/courses/cubes-and-clouds/)
+- the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu)
+
+## Done
+
+Once approved, you can already try the launch link of {doc}`pangeo-eosc` to save time on the day. If something fails, open an [issue](https://github.com/tinaok/IMT-2026/issues) or tell the lecturer.
+
+The general Pangeo@EOSC guide is [here](https://pangeo-data.github.io/pangeo-eosc/users/users-getting-started.html).

@@ -1,0 +1,9 @@
+docs/_build/
+_build/
+*.zarr/
+*.npy
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.claude/

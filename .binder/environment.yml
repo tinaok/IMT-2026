@@ -1,0 +1,16 @@
+# Environment used to build the Jupyter Book (GitHub Actions).
+# The course itself runs on Pangeo@EOSC with the Docker image
+# ghcr.io/pangeo-fish/pangeo-fish-notebook:2026.11.2 (see docs/users-getting-started.md).
+name: imt2026
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - jupyter-book>=1,<2
+  - ghp-import
+  - jupyterlab-myst>=2.0.0
+  - nbgitpuller
+  - git
+  - pip
+  - pip:
+      - sphinx-exercise
