@@ -1,0 +1,1009 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Parallel computing with Dask &#8212; How do we cut the Earth? Distributing data and computations</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'dask_introduction';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Pangeo, Zarr and friends" href="pangeo.html" />
+    <link rel="prev" title="Data chunking" href="chunking_introduction.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">How do we cut the Earth? Distributing data and computations</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    How do we cut the Earth?
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Before the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="users-getting-started.html">Registration (the first thing we do)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo-eosc.html">On the day: using Pangeo@EOSC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jupyterlab-basics.html">JupyterLab tips</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 1 — Cut the ocean</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="three-kinds-of-parallelism.html">Three kinds of parallel work</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 2 — Cut the data</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01-glorys-xarray-dask-zarr-healpix.html">GLORYS: Xarray, Dask, Zarr, HEALPix</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chunking_introduction.html">Data chunking</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Dask and the dashboard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo.html">Pangeo, Zarr and friends</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 3 — Cut the Earth</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="healpix-grid4earth.html">HEALPix, DGGS and GRID4EARTH</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 4 — Cut the work</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="open-science.html">Open science and reproducibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="llm-parallel-computing.html">Delegating to LLM agents is parallel computing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-why-is-this-llm-code-slow.html">Why is this LLM code slow?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cubes-and-clouds.html">Hands-on 5: Cubes and Clouds (self-paced, certificate)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Going further</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="afterword/resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://pangeo-eosc.vm.fedcloud.eu/hub/user-redirect/git-pull?repo=https%3A//github.com/tinaok/IMT-2026&urlpath=lab/tree/IMT-2026/docs/dask_introduction.ipynb&branch=main" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on JupyterHub"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="JupyterHub logo" src="_static/images/logo_jupyterhub.svg">
+  </span>
+<span class="btn__text-container">JupyterHub</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026/issues/new?title=Issue%20on%20page%20%2Fdask_introduction.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/dask_introduction.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Parallel computing with Dask</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parallelize-with-dask">Parallelize with Dask</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-dask">What is Dask?</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-does-dask-scale-and-accelerate-your-data-analysis">How does Dask scale and accelerate your data analysis?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-does-xarray-with-dask-distribute-data-analysis">How does Xarray with Dask distribute data analysis?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-dask-distributed-cluster">What is a Dask Distributed cluster?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#where-can-we-deploy-a-dask-distributed-cluster">Where can we deploy a Dask distributed cluster?</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-distributed-client">Dask distributed Client</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-dashboard">Dask Dashboard</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-look-at">What to look at</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-distributed-computations-on-our-dataset">Dask Distributed computations on our dataset</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimize-the-task-graph">Optimize the task graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compute-on-the-dask-workers">Compute on the Dask workers</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watch-the-cluster-work">Watch the cluster work</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#out-of-core-bigger-than-memory">Out-of-core: bigger than memory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-faster-with-more-workers">How much faster with more workers?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#going-further-workers-on-other-machines-with-dask-gateway">Going further: workers on other machines with Dask Gateway</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="parallel-computing-with-dask">
+<h1>Parallel computing with Dask<a class="headerlink" href="#parallel-computing-with-dask" title="Link to this heading">#</a></h1>
+<blockquote>
+<div><p>Adapted from the Pangeo course at EGU 2025, <a class="reference external" href="https://pangeo-data.github.io/egu-2025-course/dask-introduction"><em>Parallel computing with Dask</em></a> by Tina Odaka, Pier Lorenzo Marasco, Anne Fouilloux, Guillaume Eynard-Bontemps and contributors (MIT licence). The text and the figures are theirs. The data are different: here we use the GLORYS ocean reanalysis from Copernicus Marine, the same dataset as in the rest of this course.</p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>What is Dask?</p></li>
+<li><p>How can I parallelize my data analysis with Dask?</p></li>
+</ul>
+<p><strong>Objectives</strong></p>
+<ul class="simple">
+<li><p>Learn about Dask: Client, Scheduler, Workers</p></li>
+<li><p>Read the Dask dashboard</p></li>
+<li><p>Understand out-of-core computing and the limits of speed-up</p></li>
+</ul>
+</div></blockquote>
+<section id="context">
+<h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>We will be using <a class="reference external" href="https://docs.dask.org/">Dask</a> with <a class="reference external" href="https://docs.xarray.dev/en/stable/">Xarray</a> to parallelize our data analysis. We use the same data as in <a class="reference internal" href="chunking_introduction.html"><span class="std std-doc">chunking_introduction</span></a>: one year of GLORYS sea temperature over the north-east Atlantic, read from the Copernicus Marine cloud.</p>
+</section>
+<section id="parallelize-with-dask">
+<h2>Parallelize with Dask<a class="headerlink" href="#parallelize-with-dask" title="Link to this heading">#</a></h2>
+<p>We know from the previous notebook that chunking is key for analyzing large datasets. Here we learn to parallelize our data analysis using <a class="reference external" href="https://docs.dask.org/">Dask</a> on our chunked dataset.</p>
+<section id="what-is-dask">
+<h3>What is <a class="reference external" href="https://docs.dask.org/">Dask</a>?<a class="headerlink" href="#what-is-dask" title="Link to this heading">#</a></h3>
+<p><strong>Dask</strong> scales the existing Python ecosystem: with very few or no changes in your code, you can speed up computation using Dask, or process datasets that are bigger than memory.</p>
+<ul class="simple">
+<li><p>Dask is a flexible library for parallel computing in Python.</p></li>
+<li><p>It is widely used for handling large and complex Earth Science datasets.</p></li>
+<li><p>It scales natively to clusters, cloud and HPC, from prototype to production.</p></li>
+<li><p>Its strength is that it scales and accelerates the existing Python ecosystem (NumPy, Pandas, Scikit-learn) with little effort from the user.</p></li>
+</ul>
+<section id="how-does-dask-scale-and-accelerate-your-data-analysis">
+<h4>How does Dask scale and accelerate your data analysis?<a class="headerlink" href="#how-does-dask-scale-and-accelerate-your-data-analysis" title="Link to this heading">#</a></h4>
+<p><a class="reference external" href="https://docs.dask.org/en/stable/10-minutes-to-dask.html">Dask proposes different abstractions to distribute your computation</a>. Here we focus on <a class="reference external" href="https://docs.dask.org/en/stable/array.html">Dask Array</a>, which Xarray uses as its back end.</p>
+<p>A Dask Array is based on chunks, and its chunks are ordinary NumPy arrays. A large array is handled as many small NumPy arrays, and each of these chunks can be computed independently.</p>
+<p><img alt="Dask and NumPy" src="https://examples.dask.org/_images/dask-array-black-text.svg" /></p>
+<blockquote>
+<div><p><strong>Note</strong></p>
+<p>Xarray uses Dask Arrays instead of NumPy when chunking is enabled. All Xarray operations then go through Dask, which makes distributed processing possible.</p>
+</div></blockquote>
+</section>
+<section id="how-does-xarray-with-dask-distribute-data-analysis">
+<h4>How does Xarray with Dask distribute data analysis?<a class="headerlink" href="#how-does-xarray-with-dask-distribute-data-analysis" title="Link to this heading">#</a></h4>
+<p>When we use chunks with Xarray, the real computation is only done when needed or asked for, usually when calling <code class="docutils literal notranslate"><span class="pre">compute()</span></code> or <code class="docutils literal notranslate"><span class="pre">load()</span></code>. Dask generates a <strong>task graph</strong> describing the computations to be done. With <a class="reference external" href="https://distributed.dask.org/en/stable/">Dask Distributed</a>, a <strong>Scheduler</strong> distributes these tasks across several <strong>Workers</strong>.</p>
+<p><img alt="Xarray with dask" src="_images/dask-xarray-explained.png" /></p>
+</section>
+<section id="what-is-a-dask-distributed-cluster">
+<h4>What is a Dask Distributed cluster?<a class="headerlink" href="#what-is-a-dask-distributed-cluster" title="Link to this heading">#</a></h4>
+<p>A Dask Distributed cluster is made of two main components:</p>
+<ul class="simple">
+<li><p>a <strong>Scheduler</strong>, which holds the task graph and distributes the tasks to the Workers;</p></li>
+<li><p>one or several (up to thousands of) <strong>Workers</strong>, which compute the tasks and keep results and data in their memory (RAM, and local disk if needed).</p></li>
+</ul>
+<p>A user needs a <strong>Client</strong> and a <strong>Cluster</strong> object, as shown below.</p>
+<p><img alt="Dask Distributed Cluster" src="https://user-images.githubusercontent.com/306380/66413985-27111600-e9be-11e9-9995-8f418ff48f8a.png" /></p>
+<p><strong>Link with the rest of this module.</strong> This is a distributed system like the ones you built with gRPC and RabbitMQ: processes that share no memory and talk through messages. With MPI, <em>you</em> wrote who sends what to whom. With Dask, the Scheduler decides, from the task graph.</p>
+</section>
+<section id="where-can-we-deploy-a-dask-distributed-cluster">
+<h4>Where can we deploy a Dask distributed cluster?<a class="headerlink" href="#where-can-we-deploy-a-dask-distributed-cluster" title="Link to this heading">#</a></h4>
+<p><a class="reference external" href="https://docs.dask.org/en/stable/deploying.html">Dask distributed clusters can be deployed on your laptop or on distributed infrastructures (cloud, HPC centres, Hadoop, etc.).</a> The <code class="docutils literal notranslate"><span class="pre">Cluster</span></code> object is responsible for deploying and scaling a Dask cluster on the underlying resources.</p>
+<p><img alt="Dask Cluster deployment" src="https://docs.dask.org/en/stable/_images/dask-cluster-manager.svg" /></p>
+<blockquote>
+<div><p><strong>Tip</strong></p>
+<p>A Dask <code class="docutils literal notranslate"><span class="pre">Cluster</span></code> can be created on a single machine (your laptop, or your Pangeo&#64;EOSC server): no dedicated computing resources are needed. The speed-up is then limited to the CPUs of that machine.</p>
+</div></blockquote>
+</section>
+</section>
+<section id="dask-distributed-client">
+<h3>Dask distributed Client<a class="headerlink" href="#dask-distributed-client" title="Link to this heading">#</a></h3>
+<p>The Dask distributed <code class="docutils literal notranslate"><span class="pre">Client</span></code> is what allows you to interact with a Dask cluster. When using Dask distributed, you always need to create a <code class="docutils literal notranslate"><span class="pre">Client</span></code> object. Once a <code class="docutils literal notranslate"><span class="pre">Client</span></code> has been created, it is used by default by every Dask call, even if you do not mention it.</p>
+<p>Whatever Dask API you use (Arrays, Dataframes, Delayed, Futures…), Dask builds a Directed Acyclic Graph (DAG) of tasks. The Client submits this graph to the Scheduler, along with the final result you want. The Client also gathers the results from the Workers and brings them back to your notebook.</p>
+<p>Here we create a cluster on the machine that runs this notebook: four workers, one thread each.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dask.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span><span class="p">,</span> <span class="n">LocalCluster</span>
+
+<span class="n">cluster</span> <span class="o">=</span> <span class="n">LocalCluster</span><span class="p">(</span><span class="n">n_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">threads_per_worker</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="n">cluster</span><span class="p">)</span>
+<span class="n">client</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Open <strong>Cluster Info</strong> in the display above: you see the Scheduler, the four Workers, and how much memory each Worker may use.</p>
+<blockquote>
+<div><p><strong>Go further</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Client()</span></code> alone also creates a local cluster, and chooses the number of workers and threads from the number of CPUs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">n_workers</span></code> processes times <code class="docutils literal notranslate"><span class="pre">threads_per_worker</span></code> threads: which of the two looks like MPI ranks? Which one shares memory?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="dask-dashboard">
+<h3>Dask Dashboard<a class="headerlink" href="#dask-dashboard" title="Link to this heading">#</a></h3>
+<p>Dask comes with a really handy interface: the Dask Dashboard. It is a web page, served by the Scheduler, that shows live what the cluster is doing.</p>
+<p><strong>On Pangeo&#64;EOSC</strong>: click the <strong>Dashboard</strong> link in the display of <code class="docutils literal notranslate"><span class="pre">client</span></code> above. It opens in a new browser tab. Put this tab next to the notebook, so that you see both.</p>
+<p>You can also place the dashboard panels <em>inside</em> JupyterLab, with the <a class="reference external" href="https://github.com/dask/dask-labextension">dask jupyterlab extension</a>: click the Dask icon in the left side bar, paste the dashboard address (<code class="docutils literal notranslate"><span class="pre">/user/&lt;your-username&gt;/proxy/8787/status</span></code>, the same as the link above) in the search field, then click the orange buttons and drag the panels where you like.</p>
+<p><img alt="Dashboard link" src="_images/dashboardlink.png" />
+<img alt="Dask lab" src="_images/dasklab.png" />
+<img alt="Example dask lab" src="_images/exampledasklab.png" /></p>
+<p><em>(Screenshots from an earlier Pangeo&#64;EOSC course: the address of the hub is different.)</em></p>
+<section id="what-to-look-at">
+<h4>What to look at<a class="headerlink" href="#what-to-look-at" title="Link to this heading">#</a></h4>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Panel</p></th>
+<th class="head"><p>What it shows</p></th>
+<th class="head"><p>What to look for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Task Stream</strong></p></td>
+<td><p>One row per worker thread, one rectangle per task, along time</p></td>
+<td><p>White gaps: a worker is idle (load imbalance). <strong>Red</strong>: data moving between workers (communication). Orange: writing to or reading from disk</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Progress</strong></p></td>
+<td><p>One bar per kind of task: done, in memory, waiting</p></td>
+<td><p>Which step is the slow one</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Workers Memory</strong></p></td>
+<td><p>Memory used by each worker</p></td>
+<td><p>Bars turning orange: a worker is close to its limit, the chunks are too big</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Graph</strong></p></td>
+<td><p>The task graph, coloured as it runs</p></td>
+<td><p>The shape of the dependencies: what must wait for what</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Workers</strong></p></td>
+<td><p>CPU and memory of each worker, as a table</p></td>
+<td><p>A worker at 0 % CPU while others are at 100 %</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>It’s really helpful to understand your computation and how it is distributed. You watched RabbitMQ with Prometheus and Grafana: this is the same idea, built into Dask.</p>
+</section>
+</section>
+</section>
+<section id="dask-distributed-computations-on-our-dataset">
+<h2>Dask Distributed computations on our dataset<a class="headerlink" href="#dask-distributed-computations-on-our-dataset" title="Link to this heading">#</a></h2>
+<p>Let’s open the dataset, select a single location over time, look at the task graph generated by Dask, and watch the dashboard.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copernicusmarine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="n">xr</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">display_expand_attrs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">credentials_file</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".copernicusmarine"</span> <span class="o">/</span> <span class="s2">".copernicusmarine-credentials"</span>
+<span class="k">if</span> <span class="n">credentials_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Copernicus Marine credentials found:"</span><span class="p">,</span> <span class="n">credentials_file</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">login</span><span class="p">()</span>  <span class="c1"># asks for your username and password (first time only)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">glorys</span> <span class="o">=</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span>
+    <span class="n">dataset_id</span><span class="o">=</span><span class="s2">"cmems_mod_glo_phy_my_0.083deg_P1D-m"</span><span class="p">,</span>
+    <span class="n">variables</span><span class="o">=</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">],</span>
+    <span class="n">minimum_longitude</span><span class="o">=-</span><span class="mi">14</span><span class="p">,</span>
+    <span class="n">maximum_longitude</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">minimum_latitude</span><span class="o">=</span><span class="mi">46</span><span class="p">,</span>
+    <span class="n">maximum_latitude</span><span class="o">=</span><span class="mi">59</span><span class="p">,</span>
+    <span class="n">start_datetime</span><span class="o">=</span><span class="s2">"2020-01-01"</span><span class="p">,</span>
+    <span class="n">end_datetime</span><span class="o">=</span><span class="s2">"2020-12-31"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">glorys</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Look at <code class="docutils literal notranslate"><span class="pre">thetao</span></code> in the display above: the array is several GiB, cut in chunks. Thanks to chunking, we can analyse it without ever holding all of it in memory.</p>
+<p>We ask for the yearly mean of the surface temperature at one point, off Brittany:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">latitude</span><span class="o">=</span><span class="mf">48.0</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+<span class="n">save</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">save</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+<span class="n">save</span><span class="o">.</span><span class="n">data</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Did you notice something on the Dask Dashboard when running the previous cell?</p>
+<p>Nothing happened. We didn’t compute anything: we only built a Dask task graph. We did not ask Dask for a result.</p>
+<p>Look at the number of tasks printed above. It is a lot, for the mean of one year at one point: the graph still describes how to read <em>every</em> chunk of the array. To avoid unnecessary operations, Dask can simplify the graph with <code class="docutils literal notranslate"><span class="pre">dask.optimize</span></code>.</p>
+<section id="optimize-the-task-graph">
+<h3>Optimize the task graph<a class="headerlink" href="#optimize-the-task-graph" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">dask</span>
+
+<span class="p">(</span><span class="n">save</span><span class="p">,)</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">save</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">save</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+<span class="n">save</span><span class="o">.</span><span class="n">data</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>How many tasks are left? Let’s look at them (Dask does this optimization by itself when you call <code class="docutils literal notranslate"><span class="pre">compute</span></code>; here we do it by hand to see the result):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">save</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">visualize</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># graphviz is not installed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"visualize() is not available here:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Read the graph from bottom to top: chunks are read, a value is taken out of each of them, the partial results are combined two by two or four by four, and one number comes out at the top. This is this morning’s <em>gather</em>, written by Dask.</p>
+</section>
+<section id="compute-on-the-dask-workers">
+<h3>Compute on the Dask workers<a class="headerlink" href="#compute-on-the-dask-workers" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">save</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Calling <code class="docutils literal notranslate"><span class="pre">compute</span></code> on our Xarray object triggered the execution on the Dask cluster.</p>
+<p>You should have seen it on the Dask Dashboard: rectangles in the Task Stream, bars filling in Progress.</p>
+<blockquote>
+<div><p><strong>Go further</strong></p>
+<ul class="simple">
+<li><p>Chunk the point differently before taking the mean, for example <code class="docutils literal notranslate"><span class="pre">point.chunk({&quot;time&quot;:</span> <span class="pre">-1})</span></code> or <code class="docutils literal notranslate"><span class="pre">point.chunk({&quot;time&quot;:</span> <span class="pre">10})</span></code>. How do the number of tasks and the graph change?</p></li>
+<li><p>Compute the mean over the whole depth instead of the surface: <code class="docutils literal notranslate"><span class="pre">glorys[&quot;thetao&quot;].sel(latitude=48.0,</span> <span class="pre">longitude=-5.0,</span> <span class="pre">method=&quot;nearest&quot;).mean()</span></code>.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="watch-the-cluster-work">
+<h2>Watch the cluster work<a class="headerlink" href="#watch-the-cluster-work" title="Link to this heading">#</a></h2>
+<p>A bigger computation: the mean sea surface temperature of each month, over the whole region. Keep the dashboard visible.</p>
+<p><code class="docutils literal notranslate"><span class="pre">persist()</span></code> starts the computation on the cluster and keeps the result <strong>in the memory of the workers</strong>, distributed among them. The cell returns at once; <code class="docutils literal notranslate"><span class="pre">wait</span></code> blocks until the cluster has finished.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sst</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">sst</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"time.month"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">monthly</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dask.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">wait</span>
+
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">monthly</span><span class="o">.</span><span class="n">persist</span><span class="p">()</span>
+<span class="n">wait</span><span class="p">(</span><span class="n">monthly</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>In the <strong>Task Stream</strong>, are the four rows equally busy? Do you see red (transfers between workers)? When, at the beginning or at the end?</p></li>
+<li><p>In <strong>Progress</strong>, which kind of task takes the longest: reading the chunks from the cloud, or computing the mean?</p></li>
+<li><p>In <strong>Workers Memory</strong>, where is the result now?</p></li>
+<li><p>Run the two cells again. Is it faster the second time? Why (or why not)?</p></li>
+</ul>
+</div></blockquote>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">hvplot.xarray</span>  <span class="c1"># adds the .hvplot accessor</span>
+
+<span class="n">monthly</span><span class="o">.</span><span class="n">hvplot</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">coastline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">frame_width</span><span class="o">=</span><span class="mi">450</span><span class="p">,</span> <span class="n">widget_location</span><span class="o">=</span><span class="s2">"left_top"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"GLORYS monthly mean sea surface temperature (degC)"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The same plot, on the daily field that is <strong>not</strong> in memory:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sst</span><span class="o">.</span><span class="n">hvplot</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">coastline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">frame_width</span><span class="o">=</span><span class="mi">450</span><span class="p">,</span> <span class="n">widget_location</span><span class="o">=</span><span class="s2">"left_top"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"GLORYS daily sea surface temperature (degC)"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Exercise</strong></p>
+<ul class="simple">
+<li><p>Move the time slider of each plot and watch the dashboard. Which plot makes the cluster work? Why not the other?</p></li>
+<li><p>This is lazy loading: each move of the slider is a small <code class="docutils literal notranslate"><span class="pre">compute</span></code> of the chunks that are needed, and nothing else.</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="out-of-core-bigger-than-memory">
+<h2>Out-of-core: bigger than memory<a class="headerlink" href="#out-of-core-bigger-than-memory" title="Link to this heading">#</a></h2>
+<p>The whole 3-D field (366 days, 50 levels) does not need to fit in memory to be reduced: the workers read a few chunks, reduce them, drop them, and go on.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">profile</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="s2">"2020-06-01"</span><span class="p">,</span> <span class="s2">"2020-08-31"</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">])</span>
+<span class="n">profile</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="n">profile</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">y</span><span class="o">=</span><span class="s2">"depth"</span><span class="p">,</span> <span class="n">yincrease</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>How big was the input of this computation (<code class="docutils literal notranslate"><span class="pre">.nbytes</span></code>)? How big is the result?</p></li>
+<li><p>Look at <strong>Workers Memory</strong> while it runs: does any worker ever hold the whole input?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="how-much-faster-with-more-workers">
+<h2>How much faster with more workers?<a class="headerlink" href="#how-much-faster-with-more-workers" title="Link to this heading">#</a></h2>
+<p>Reading from the cloud depends on the network, so for a clean measurement we use a computation that only needs CPUs: random numbers, generated and reduced chunk by chunk.</p>
+<p>We close our cluster, then run the same work on new clusters of 1, 2 and 4 workers.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="n">cluster</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dask.array</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">da</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">40_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">),</span> <span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="mi">2_000</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">))</span>  <span class="c1"># 3 GiB of random numbers, 100 chunks</span>
+<span class="n">work</span> <span class="o">=</span> <span class="p">(</span><span class="n">da</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">da</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="n">timings</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">n_workers</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">LocalCluster</span><span class="p">(</span><span class="n">n_workers</span><span class="o">=</span><span class="n">n_workers</span><span class="p">,</span> <span class="n">threads_per_worker</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">c</span><span class="p">,</span> <span class="n">Client</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+        <span class="n">timings</span><span class="p">[</span><span class="n">n_workers</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_workers</span><span class="si">}</span><span class="s2"> worker(s): </span><span class="si">{</span><span class="n">timings</span><span class="p">[</span><span class="n">n_workers</span><span class="p">]</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2"> s, "</span>
+        <span class="sa">f</span><span class="s2">"speed-up </span><span class="si">{</span><span class="n">timings</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">timings</span><span class="p">[</span><span class="n">n_workers</span><span class="p">]</span><span class="si">:</span><span class="s2">4.1f</span><span class="si">}</span><span class="s2">, result </span><span class="si">{</span><span class="n">result</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>Is it four times faster with four workers? If not, where did the time go? (Starting the tasks, sending the graph, bringing back the results: the part that stays serial. This is Amdahl’s law.)</p></li>
+<li><p>How many CPUs does your server have (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">os;</span> <span class="pre">os.cpu_count()</span></code>)? What happens with more workers than CPUs?</p></li>
+<li><p>Change the chunks to <code class="docutils literal notranslate"><span class="pre">(200,</span> <span class="pre">200)</span></code>: 10 000 chunks instead of 100. Does the speed-up get better or worse? Why?</p></li>
+<li><p>The result is 1 every time (sin² + cos² = 1). Why is this a useful thing to check?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="going-further-workers-on-other-machines-with-dask-gateway">
+<h2>Going further: workers on other machines with Dask Gateway<a class="headerlink" href="#going-further-workers-on-other-machines-with-dask-gateway" title="Link to this heading">#</a></h2>
+<p>So far the workers were on the same machine as the notebook. On Pangeo&#64;EOSC, <a class="reference external" href="https://gateway.dask.org/">Dask Gateway</a> can start workers on <strong>other nodes</strong> of the Kubernetes cluster: the red transfers of the Task Stream then cross a real network, as MPI messages do between the nodes of Datarmor. The code does not change, only the cluster object:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dask_gateway</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gateway</span>
+
+<span class="n">gateway</span> <span class="o">=</span> <span class="n">Gateway</span><span class="p">()</span>
+<span class="n">cluster</span> <span class="o">=</span> <span class="n">gateway</span><span class="o">.</span><span class="n">new_cluster</span><span class="p">()</span>
+<span class="n">cluster</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>          <span class="c1"># four workers, somewhere in the cloud</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="n">cluster</span><span class="p">)</span>  <span class="c1"># from here on, everything is the same as above</span>
+
+<span class="c1"># ... your computation ...</span>
+
+<span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="n">cluster</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>        <span class="c1"># do not forget: these workers cost resources</span>
+</pre></div>
+</div>
+<p>We do not run it today: the workers must use the same software environment as the notebook, which needs a little set-up. On an HPC centre, <a class="reference external" href="https://jobqueue.dask.org/">dask-jobqueue</a> plays the same role: each worker is a batch job.</p>
+</section>
+<section id="conclusion">
+<h2>Conclusion<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>Dask builds a task graph and computes nothing until you ask (<code class="docutils literal notranslate"><span class="pre">compute</span></code>, <code class="docutils literal notranslate"><span class="pre">persist</span></code>, a plot).</p></li>
+<li><p>A Scheduler distributes the tasks to Workers. The Client is your notebook’s door to the cluster.</p></li>
+<li><p>The dashboard shows who works, who waits, and what moves between workers. Look at it before guessing why a computation is slow.</p></li>
+<li><p>Chunks let you reduce data that are bigger than memory.</p></li>
+<li><p>More workers do not give a proportional speed-up: what stays serial sets the limit.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "pangeo-fish"
+        },
+        kernelOptions: {
+            name: "pangeo-fish",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'pangeo-fish'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="chunking_introduction.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Data chunking</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="pangeo.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Pangeo, Zarr and friends</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parallelize-with-dask">Parallelize with Dask</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-dask">What is Dask?</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-does-dask-scale-and-accelerate-your-data-analysis">How does Dask scale and accelerate your data analysis?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#how-does-xarray-with-dask-distribute-data-analysis">How does Xarray with Dask distribute data analysis?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-dask-distributed-cluster">What is a Dask Distributed cluster?</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#where-can-we-deploy-a-dask-distributed-cluster">Where can we deploy a Dask distributed cluster?</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-distributed-client">Dask distributed Client</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-dashboard">Dask Dashboard</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-look-at">What to look at</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-distributed-computations-on-our-dataset">Dask Distributed computations on our dataset</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimize-the-task-graph">Optimize the task graph</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compute-on-the-dask-workers">Compute on the Dask workers</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#watch-the-cluster-work">Watch the cluster work</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#out-of-core-bigger-than-memory">Out-of-core: bigger than memory</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-faster-with-more-workers">How much faster with more workers?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#going-further-workers-on-other-machines-with-dask-gateway">Going further: workers on other machines with Dask Gateway</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Tina Odaka
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

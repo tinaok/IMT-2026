@@ -1,0 +1,1257 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Working with ocean model data in Python: Xarray, Dask, Zarr and HEALPix &#8212; How do we cut the Earth? Distributing data and computations</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '01-glorys-xarray-dask-zarr-healpix';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Data chunking" href="chunking_introduction.html" />
+    <link rel="prev" title="Three kinds of parallel work" href="three-kinds-of-parallelism.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">How do we cut the Earth? Distributing data and computations</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    How do we cut the Earth?
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Before the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="users-getting-started.html">Registration (the first thing we do)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo-eosc.html">On the day: using Pangeo@EOSC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jupyterlab-basics.html">JupyterLab tips</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 1 — Cut the ocean</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="three-kinds-of-parallelism.html">Three kinds of parallel work</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 2 — Cut the data</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">GLORYS: Xarray, Dask, Zarr, HEALPix</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chunking_introduction.html">Data chunking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dask_introduction.html">Dask and the dashboard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo.html">Pangeo, Zarr and friends</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 3 — Cut the Earth</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="healpix-grid4earth.html">HEALPix, DGGS and GRID4EARTH</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 4 — Cut the work</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="open-science.html">Open science and reproducibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="llm-parallel-computing.html">Delegating to LLM agents is parallel computing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-why-is-this-llm-code-slow.html">Why is this LLM code slow?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cubes-and-clouds.html">Hands-on 5: Cubes and Clouds (self-paced, certificate)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Going further</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="afterword/resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://pangeo-eosc.vm.fedcloud.eu/hub/user-redirect/git-pull?repo=https%3A//github.com/tinaok/IMT-2026&urlpath=lab/tree/IMT-2026/docs/01-glorys-xarray-dask-zarr-healpix.ipynb&branch=main" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on JupyterHub"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="JupyterHub logo" src="_static/images/logo_jupyterhub.svg">
+  </span>
+<span class="btn__text-container">JupyterHub</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026/issues/new?title=Issue%20on%20page%20%2F01-glorys-xarray-dask-zarr-healpix.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/01-glorys-xarray-dask-zarr-healpix.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Working with ocean model data in Python: Xarray, Dask, Zarr and HEALPix</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">1. Setup</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-the-libraries">Import the libraries</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#start-a-dask-cluster">Start a Dask cluster</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#log-in-to-copernicus-marine-first-time-only">Log in to Copernicus Marine (first time only)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-glorys-with-xarray">2. Open GLORYS with Xarray</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#select-a-subset">Select a subset</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plot">Plot</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-at-a-single-point">Time series at a single point</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-lazy-and-parallel-computation">3. Dask: lazy and parallel computation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#look-at-the-task-graph">Look at the task graph</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonus-chunks-are-domain-decomposition-halo-exchange-with-map-overlap">Bonus: chunks are domain decomposition — halo exchange with <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#look-at-the-task-graph-and-at-the-dashboard">Look at the task graph and at the dashboard</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zarr-save-a-dataset-and-open-it-again">4. Zarr: save a dataset (and open it again)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#healpix-an-equal-area-grid-for-fish-tracking">5. HEALPix: an equal-area grid for fish tracking</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convert-glorys-to-healpix">Convert GLORYS to HEALPix</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-on-the-healpix-grid">Plot on the HEALPix grid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks-on-healpix-which-chunk-contains-brest">Chunks on HEALPix: which chunk contains Brest?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clean-up">6. Clean up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#going-further">Going further</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="working-with-ocean-model-data-in-python-xarray-dask-zarr-and-healpix">
+<h1>Working with ocean model data in Python: Xarray, Dask, Zarr and HEALPix<a class="headerlink" href="#working-with-ocean-model-data-in-python-xarray-dask-zarr-and-healpix" title="Link to this heading">#</a></h1>
+<p><strong>Overview</strong></p>
+<p>Before getting to fish localisation, let’s get familiar with the “reference” data that <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> compares the tag records with: a 3-D ocean model.
+In this notebook we open the global ocean physics reanalysis <strong>GLORYS</strong> (1/12°, daily means) directly from the <a class="reference external" href="https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030">Copernicus Marine Service</a>, and use the main tools of the <a class="reference external" href="https://pangeo.io">Pangeo</a> ecosystem to look at it, plot it, compute with it and store it.</p>
+<ul class="simple">
+<li><p><strong>Xarray</strong>: labelled N-dimensional arrays (similar to a <code class="docutils literal notranslate"><span class="pre">data.frame</span></code>, but with several dimensions such as time, depth, latitude and longitude).</p></li>
+<li><p><strong>Dask</strong>: runs computations in parallel, and only when needed (<em>lazy</em> evaluation: nothing is computed until it has to be). This makes it possible to work with data larger than memory.</p></li>
+<li><p><strong>Zarr</strong>: a chunked, cloud-friendly file format for N-dimensional arrays. Copernicus Marine serves its data as Zarr, and <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> also stores its intermediate results as Zarr.</p></li>
+<li><p><strong>HEALPix</strong> (a Discrete Global Grid System, DGGS): a grid that divides the sphere into equal-area cells. <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> does all its computations on this grid. Here we convert GLORYS to HEALPix and plot it with <code class="docutils literal notranslate"><span class="pre">xdggs</span></code>.</p></li>
+</ul>
+<p><strong>Duration</strong>: about 25 minutes. Run the cells one by one with <code class="docutils literal notranslate"><span class="pre">Shift+Enter</span></code>. You do not need to understand every argument: the goal is that the objects look familiar when you meet them again in the pangeo-fish notebooks.</p>
+<p><strong>Kernel</strong>: use the <strong>Python (pangeo-fish)</strong> kernel (top right of the notebook).</p>
+<section id="setup">
+<h2>1. Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
+<section id="import-the-libraries">
+<h3>Import the libraries<a class="headerlink" href="#import-the-libraries" title="Link to this heading">#</a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hvplot.xarray</span>  <span class="c1"># adds the .hvplot accessor to xarray objects</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copernicusmarine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xdggs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">healpix_resample</span><span class="w"> </span><span class="kn">import</span> <span class="n">BilinearResampler</span>
+
+<span class="n">xr</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">display_expand_attrs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"xarray"</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s2">"| copernicusmarine"</span><span class="p">,</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s2">"| xdggs"</span><span class="p">,</span> <span class="n">xdggs</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="start-a-dask-cluster">
+<h3>Start a Dask cluster<a class="headerlink" href="#start-a-dask-cluster" title="Link to this heading">#</a></h3>
+<p>Dask splits the work into many small tasks and runs them in parallel on <em>workers</em>. The Pangeo&#64;EOSC server has several CPUs, so we start a <em>local</em> cluster that uses them.</p>
+<p>After running the cell, click the <strong>Dashboard</strong> link (or open the Dask tab in the JupyterLab left sidebar and click <code class="docutils literal notranslate"><span class="pre">Task</span> <span class="pre">Stream</span></code> and <code class="docutils literal notranslate"><span class="pre">Progress</span></code>). You will then be able to <em>watch</em> the computations happen as the notebook goes on.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dask.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">()</span>  <span class="c1"># local cluster using the CPUs of this machine</span>
+<span class="n">client</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="log-in-to-copernicus-marine-first-time-only">
+<h3>Log in to Copernicus Marine (first time only)<a class="headerlink" href="#log-in-to-copernicus-marine-first-time-only" title="Link to this heading">#</a></h3>
+<p>The Copernicus Marine Service is free, but it requires an account (<a class="reference external" href="https://data.marine.copernicus.eu/register">register here</a>).
+The cell below asks for your username and password <strong>only the first time</strong>, and stores them in <code class="docutils literal notranslate"><span class="pre">~/.copernicusmarine/.copernicusmarine-credentials</span></code> in your home directory (the home directory on Pangeo&#64;EOSC is persistent). Next time you open the notebook, nothing will be asked.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">credentials_file</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".copernicusmarine"</span> <span class="o">/</span> <span class="s2">".copernicusmarine-credentials"</span>
+
+<span class="k">if</span> <span class="n">credentials_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Copernicus Marine credentials found:"</span><span class="p">,</span> <span class="n">credentials_file</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">login</span><span class="p">()</span>  <span class="c1"># asks for your username and password</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="open-glorys-with-xarray">
+<h2>2. Open GLORYS with Xarray<a class="headerlink" href="#open-glorys-with-xarray" title="Link to this heading">#</a></h2>
+<p>We open the daily GLORYS reanalysis (<code class="docutils literal notranslate"><span class="pre">dataset_id=&quot;cmems_mod_glo_phy_my_0.083deg_P1D-m&quot;</span></code>, the same dataset that <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> uses as its default reference model) with the following selection:</p>
+<ul class="simple">
+<li><p>the <strong>Celtic Sea, Bay of Biscay and English Channel</strong> domain used in the pangeo-fish tutorials (<code class="docutils literal notranslate"><span class="pre">latitude</span></code> 46 to 59 °N, <code class="docutils literal notranslate"><span class="pre">longitude</span></code> 14 °W to 2 °E)</p></li>
+<li><p><strong>one week</strong> of data</p></li>
+<li><p>the variables <strong><code class="docutils literal notranslate"><span class="pre">thetao</span></code></strong> (sea water potential temperature) and <strong><code class="docutils literal notranslate"><span class="pre">zos</span></code></strong> (sea surface height)</p></li>
+</ul>
+<p>Nothing is downloaded at this point. <code class="docutils literal notranslate"><span class="pre">copernicusmarine.open_dataset</span></code> only reads the <em>metadata</em> and returns a lazy <code class="docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> (the data have not been loaded yet).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">bbox</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"latitude"</span><span class="p">:</span> <span class="p">[</span><span class="mi">46</span><span class="p">,</span> <span class="mi">59</span><span class="p">],</span> <span class="s2">"longitude"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">14</span><span class="p">,</span> <span class="mi">2</span><span class="p">]}</span>
+<span class="n">time_slice</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="s2">"2020-06-01"</span><span class="p">,</span> <span class="s2">"2020-06-07"</span><span class="p">)</span>
+
+<span class="n">glorys</span> <span class="o">=</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span>
+    <span class="n">dataset_id</span><span class="o">=</span><span class="s2">"cmems_mod_glo_phy_my_0.083deg_P1D-m"</span><span class="p">,</span>
+    <span class="n">variables</span><span class="o">=</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">,</span> <span class="s2">"zos"</span><span class="p">],</span>
+    <span class="n">minimum_longitude</span><span class="o">=</span><span class="n">bbox</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+    <span class="n">maximum_longitude</span><span class="o">=</span><span class="n">bbox</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
+    <span class="n">minimum_latitude</span><span class="o">=</span><span class="n">bbox</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+    <span class="n">maximum_latitude</span><span class="o">=</span><span class="n">bbox</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
+    <span class="n">start_datetime</span><span class="o">=</span><span class="n">time_slice</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+    <span class="n">end_datetime</span><span class="o">=</span><span class="n">time_slice</span><span class="o">.</span><span class="n">stop</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">glorys</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Take a moment to explore the HTML display above (click the triangles and the icons on the right).</p>
+<ul class="simple">
+<li><p><strong>Dimensions</strong>: <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">depth</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code> and their sizes.</p></li>
+<li><p><strong>Coordinates</strong>: the labels along each dimension (dates, depth in metres, degrees).</p></li>
+<li><p><strong>Data variables</strong>: <code class="docutils literal notranslate"><span class="pre">thetao</span></code> has 4 dimensions (time, depth, latitude, longitude), <code class="docutils literal notranslate"><span class="pre">zos</span></code> has 3.</p></li>
+<li><p><strong>Attributes</strong>: metadata (units, long name, source, …).</p></li>
+<li><p>The data themselves are <strong>Dask arrays</strong>. Look at the size of the <em>chunks</em> and at their number. Each chunk is a small compressed piece of the Zarr store in the Copernicus cloud.</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>An <code class="docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> bundles several variables that share dimensions and coordinates.</p></li>
+<li><p>Opening a dataset is instantaneous. The data are only read when they are needed.</p></li>
+</ul>
+</div></blockquote>
+<section id="select-a-subset">
+<h3>Select a subset<a class="headerlink" href="#select-a-subset" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">.sel()</span></code> selects by <em>coordinate value</em> (label) and <code class="docutils literal notranslate"><span class="pre">.isel()</span></code> by <em>position</em>. Let’s extract the sea surface temperature of the first day (the shallowest depth level, about 0.5 m).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># DataArray: time, latitude, longitude</span>
+<span class="n">sst_day1</span> <span class="o">=</span> <span class="n">sst</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2020-06-01"</span><span class="p">)</span>
+<span class="n">sst_day1</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="plot">
+<h3>Plot<a class="headerlink" href="#plot" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">xarray</span></code> has a <code class="docutils literal notranslate"><span class="pre">.plot()</span></code> method based on <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>, which automatically uses the dimension names and units. The data for this single map are downloaded from the Copernicus cloud <strong>right now</strong> (watch the Dask dashboard).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst_day1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">));</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>For an interactive map (zoom, hover to read values, time slider) use <code class="docutils literal notranslate"><span class="pre">hvplot</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst</span><span class="o">.</span><span class="n">hvplot</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"longitude"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">geo</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">coastline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">frame_width</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"GLORYS sea surface temperature (degC)"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="time-series-at-a-single-point">
+<h3>Time series at a single point<a class="headerlink" href="#time-series-at-a-single-point" title="Link to this heading">#</a></h3>
+<p>A tagged fish records temperature and depth. To compare this record with the model, <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> looks at the model values near the places where the fish may be. When <em>one</em> location is known, the equivalent is <code class="docutils literal notranslate"><span class="pre">.sel()</span></code> with <code class="docutils literal notranslate"><span class="pre">method=&quot;nearest&quot;</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">latitude</span><span class="o">=</span><span class="mf">48.0</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+<span class="n">point</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">yincrease</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Temperature profile at 48N, 5W (depth 0 to 100 m)"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.sel()</span></code> selects by label, <code class="docutils literal notranslate"><span class="pre">.isel()</span></code> by position. <code class="docutils literal notranslate"><span class="pre">method=&quot;nearest&quot;</span></code> picks the closest grid point.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.plot()</span></code> makes static figures, <code class="docutils literal notranslate"><span class="pre">.hvplot()</span></code> makes interactive ones.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="dask-lazy-and-parallel-computation">
+<h2>3. Dask: lazy and parallel computation<a class="headerlink" href="#dask-lazy-and-parallel-computation" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p>This section is a first look. Two notebooks then go deeper, with exercises: <a class="reference internal" href="chunking_introduction.html"><span class="std std-doc">Data chunking</span></a> (what a chunk is, how to choose its size) and <a class="reference internal" href="dask_introduction.html"><span class="std std-doc">Dask and the dashboard</span></a> (scheduler, workers, how to read the dashboard, speed-up).</p>
+</div></blockquote>
+<p>Let’s compute the mean sea surface temperature over the week. Writing the expression does <strong>not</strong> compute anything: xarray and Dask only build a <em>task graph</em>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">weekly_mean</span> <span class="o">=</span> <span class="n">sst</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
+<span class="n">weekly_mean</span>  <span class="c1"># still lazy (nothing computed yet): look at the Dask array display</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="look-at-the-task-graph">
+<h3>Look at the task graph<a class="headerlink" href="#look-at-the-task-graph" title="Link to this heading">#</a></h3>
+<p>This is the plan Dask has made: one box per task, one arrow per dependency. Read it from bottom to top: the chunks are read, each one is reduced, and the partial results are combined into one map. Nothing has run yet.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">weekly_mean</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">weekly_mean</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">visualize</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># graphviz is not installed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"visualize() is not available here:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Use the 'Graph' panel of the Dask dashboard instead: it shows the same graph while it runs."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">.compute()</span></code> runs the graph on the Dask cluster and returns the result in memory (as a NumPy array). Watch the dashboard while it runs: each small rectangle is a chunk being read and averaged by a worker.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">weekly_mean</span> <span class="o">=</span> <span class="n">weekly_mean</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="n">weekly_mean</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">weekly_mean</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Weekly mean sea surface temperature"</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>All other computations work in the same way: <code class="docutils literal notranslate"><span class="pre">.std(&quot;time&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">.max(&quot;depth&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">(a</span> <span class="pre">-</span> <span class="pre">b)</span></code>, <code class="docutils literal notranslate"><span class="pre">.where(condition)</span></code>, and so on. You write the mathematical expression, and Dask takes care of the chunks and of the parallelism. This is exactly how <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> computes the difference between the tag temperature and the model temperature for every grid point, every depth and every time.</p>
+<p><em>Exercise (if you have time)</em>: compute the weekly mean of the whole 3-D field, <code class="docutils literal notranslate"><span class="pre">glorys[&quot;thetao&quot;].mean(&quot;time&quot;)</span></code>, and watch the dashboard. Many more chunks are involved.</p>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>Operations on Dask arrays are lazy (nothing is computed until needed). <code class="docutils literal notranslate"><span class="pre">.compute()</span></code> (or plotting) triggers the computation.</p></li>
+<li><p>The Dask dashboard lets you see what is going on.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="bonus-chunks-are-domain-decomposition-halo-exchange-with-map-overlap">
+<h2>Bonus: chunks are domain decomposition — halo exchange with <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code><a class="headerlink" href="#bonus-chunks-are-domain-decomposition-halo-exchange-with-map-overlap" title="Link to this heading">#</a></h2>
+<p>In the first session we saw how an MPI model such as MARS cuts the ocean into subdomains: each MPI rank owns a block of the grid (<code class="docutils literal notranslate"><span class="pre">ljmin</span></code>/<code class="docutils literal notranslate"><span class="pre">ljmax</span></code>), computes on it, and <strong>exchanges its boundary cells (the halo) with its neighbours</strong> at each time step.</p>
+<p>A <strong>Dask chunk is the same idea</strong>: each chunk is the subdomain of one task. And just as in MPI, an operation that needs the neighbouring cells (a derivative, a Laplacian, a smoothing filter…) is wrong at the chunk borders unless the chunks <em>exchange a halo</em>. In Dask this is done by <code class="docutils literal notranslate"><span class="pre">dask.array.map_overlap</span></code>.</p>
+<p>The test case is a small diffusion (Laplacian smoothing) of the sea surface temperature. One step is</p>
+<p><code class="docutils literal notranslate"><span class="pre">u_new[i,</span> <span class="pre">j]</span> <span class="pre">=</span> <span class="pre">u[i,</span> <span class="pre">j]</span> <span class="pre">+</span> <span class="pre">alpha</span> <span class="pre">*</span> <span class="pre">(u[i-1,</span> <span class="pre">j]</span> <span class="pre">+</span> <span class="pre">u[i+1,</span> <span class="pre">j]</span> <span class="pre">+</span> <span class="pre">u[i,</span> <span class="pre">j-1]</span> <span class="pre">+</span> <span class="pre">u[i,</span> <span class="pre">j+1]</span> <span class="pre">-</span> <span class="pre">4</span> <span class="pre">*</span> <span class="pre">u[i,</span> <span class="pre">j])</span></code></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">map_blocks</span></code> applies a function to each chunk <strong>independently</strong>: no communication. This is like an MPI code in which you forgot the halo exchange.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">map_overlap(depth=1,</span> <span class="pre">boundary=...)</span></code> first gives each chunk a copy of 1 cell of its neighbours (send/recv), then applies the function, then trims the halo.</p></li>
+</ul>
+<p>Land is <code class="docutils literal notranslate"><span class="pre">NaN</span></code> in GLORYS, and a smoothing filter would spread the <code class="docutils literal notranslate"><span class="pre">NaN</span></code> everywhere. So we <strong>fill the land before</strong> (with the mean ocean temperature) and <strong>mask it again after</strong>. We work on one day only, cut into a few chunks so that the borders are visible.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">dask.array</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">da</span>
+
+<span class="c1"># One day of SST as a 2-D Dask array, cut into a few chunks ("subdomains")</span>
+<span class="n">ny</span><span class="p">,</span> <span class="n">nx</span> <span class="o">=</span> <span class="n">sst</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">],</span> <span class="n">sst</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span>
+<span class="n">sst0</span> <span class="o">=</span> <span class="n">sst</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">chunk</span><span class="p">({</span><span class="s2">"latitude"</span><span class="p">:</span> <span class="o">-</span><span class="p">(</span><span class="o">-</span><span class="n">ny</span> <span class="o">//</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"longitude"</span><span class="p">:</span> <span class="o">-</span><span class="p">(</span><span class="o">-</span><span class="n">nx</span> <span class="o">//</span> <span class="mi">3</span><span class="p">)})</span>  <span class="c1"># about 2 x 3 chunks</span>
+
+<span class="c1"># Land is NaN: fill before the filter, mask after</span>
+<span class="n">land</span> <span class="o">=</span> <span class="n">sst0</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span><span class="o">.</span><span class="n">values</span>       <span class="c1"># boolean land mask (small: fine to compute)</span>
+<span class="n">fill_value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sst0</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">())</span>   <span class="c1"># mean ocean temperature</span>
+<span class="n">field</span> <span class="o">=</span> <span class="n">sst0</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">fill_value</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>        <span class="c1"># Dask array without NaN</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shape:"</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">"| chunks along latitude:"</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">chunks</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"| chunks along longitude:"</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">chunks</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"number of chunks (= subdomains):"</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">npartitions</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">laplace_step</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One diffusion step on a 2-D block. The outermost ring of cells is left unchanged."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">out</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">alpha</span> <span class="o">*</span> <span class="p">(</span>
+        <span class="n">a</span><span class="p">[:</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="mi">2</span><span class="p">:,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:]</span> <span class="o">-</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">naive_block_step</span><span class="p">(</span><span class="n">block</span><span class="p">):</span>
+    <span class="c1"># A chunk only knows itself: it copies its own edge values as "neighbours"</span>
+    <span class="n">padded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pad</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">laplace_step</span><span class="p">(</span><span class="n">padded</span><span class="p">)[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+
+<span class="n">n_steps</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+
+<span class="c1"># 1. Serial reference: the whole domain in memory, one single block</span>
+<span class="n">reference</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">naive_block_step</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+
+<span class="c1"># 2. Naive parallel version: map_blocks = chunks never talk to each other</span>
+<span class="n">naive</span> <span class="o">=</span> <span class="n">field</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+    <span class="n">naive</span> <span class="o">=</span> <span class="n">naive</span><span class="o">.</span><span class="n">map_blocks</span><span class="p">(</span><span class="n">naive_block_step</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">meta</span><span class="p">)</span>
+
+<span class="c1"># 3. map_overlap: each chunk receives a 1-cell halo from its neighbours at every step</span>
+<span class="n">overlap</span> <span class="o">=</span> <span class="n">field</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_steps</span><span class="p">):</span>
+    <span class="n">overlap</span> <span class="o">=</span> <span class="n">overlap</span><span class="o">.</span><span class="n">map_overlap</span><span class="p">(</span><span class="n">laplace_step</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">meta</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"tasks in the graph, naive  :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">naive</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"tasks in the graph, overlap:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">overlap</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">naive_result</span><span class="p">,</span> <span class="n">overlap_result</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">naive</span><span class="p">,</span> <span class="n">overlap</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"max |naive   - serial| ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">naive_result</span> <span class="o">-</span> <span class="n">reference</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"max |overlap - serial| ="</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">overlap_result</span> <span class="o">-</span> <span class="n">reference</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now let’s look at <em>where</em> the errors are. We plot the absolute difference from the serial reference (land masked), with the chunk borders as dashed lines.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">err_naive</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">land</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">naive_result</span> <span class="o">-</span> <span class="n">reference</span><span class="p">))</span>
+<span class="n">err_overlap</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">land</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">overlap_result</span> <span class="o">-</span> <span class="n">reference</span><span class="p">))</span>
+<span class="n">smoothed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">land</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">overlap_result</span><span class="p">)</span>  <span class="c1"># mask the land again after the filter</span>
+
+<span class="n">row_borders</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">chunks</span><span class="p">[</span><span class="mi">0</span><span class="p">])[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span>
+<span class="n">col_borders</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">chunks</span><span class="p">[</span><span class="mi">1</span><span class="p">])[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span>
+<span class="n">vmax</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">err_naive</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">panels</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">smoothed</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"SST after </span><span class="si">{</span><span class="n">n_steps</span><span class="si">}</span><span class="s2"> diffusion steps (map_overlap)"</span><span class="p">,</span> <span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="p">(</span><span class="n">err_naive</span><span class="p">,</span> <span class="s2">"|map_blocks - serial|: seams"</span><span class="p">,</span> <span class="s2">"magma"</span><span class="p">,</span> <span class="n">vmax</span><span class="p">),</span>
+    <span class="p">(</span><span class="n">err_overlap</span><span class="p">,</span> <span class="s2">"|map_overlap - serial|"</span><span class="p">,</span> <span class="s2">"magma"</span><span class="p">,</span> <span class="n">vmax</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">cmap</span><span class="p">,</span> <span class="n">vm</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">panels</span><span class="p">):</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"lower"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">vm</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vm</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">row_borders</span><span class="p">:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">col_borders</span><span class="p">:</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"cyan"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">map_blocks</span></code> result is wrong in a band around each chunk border (dashed lines): the chunks did not know about the values of their neighbours, so each chunk treated its own edge as the edge of the world. With <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code> the difference from the serial result is zero (or at the level of floating-point rounding). The price: a bit more communication and more tasks.</p>
+<section id="look-at-the-task-graph-and-at-the-dashboard">
+<h3>Look at the task graph and at the dashboard<a class="headerlink" href="#look-at-the-task-graph-and-at-the-dashboard" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>Re-run the cell that computes <code class="docutils literal notranslate"><span class="pre">da.compute(naive,</span> <span class="pre">overlap)</span></code> with the dashboard open. In the <strong>Graph</strong> tab you see dependencies between tasks: with <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code>, a task depends on its neighbours’ chunks.</p></li>
+<li><p>Compare the number of tasks printed above for the two versions. Why does <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code> need more?</p></li>
+<li><p>Visualise a single step (needs <code class="docutils literal notranslate"><span class="pre">graphviz</span></code>; if it is not available, skip this cell).</p></li>
+</ol>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">one_step_naive</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">map_blocks</span><span class="p">(</span><span class="n">naive_block_step</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">meta</span><span class="p">)</span>
+<span class="n">one_step_overlap</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">map_overlap</span><span class="p">(</span><span class="n">laplace_step</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">boundary</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">meta</span><span class="o">=</span><span class="n">meta</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"naive  :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">one_step_naive</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"overlap:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">one_step_overlap</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">one_step_overlap</span><span class="o">.</span><span class="n">visualize</span><span class="p">(</span><span class="n">optimize_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">rankdir</span><span class="o">=</span><span class="s2">"BT"</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># graphviz not installed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"visualize() not available here:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Questions for the discussion</strong></p>
+<ul class="simple">
+<li><p>In MPI you write <code class="docutils literal notranslate"><span class="pre">send</span></code>/<code class="docutils literal notranslate"><span class="pre">recv</span></code> (or <code class="docutils literal notranslate"><span class="pre">MPI_Sendrecv</span></code>) yourself. Who does it for you in Dask?</p></li>
+<li><p>What would change with <code class="docutils literal notranslate"><span class="pre">depth=2</span></code>? (Hint: how many neighbour cells do you need for a 9-point stencil, or for two steps in a row?)</p></li>
+<li><p>What is the cost of a very small chunk compared to the size of the halo? (Think of a 1 × 1 chunk.)</p></li>
+<li><p>Our loop applies <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code> 10 times in a row: where is the “synchronisation” (barrier) of the MPI code in this graph?</p></li>
+</ul>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>A Dask chunk plays the role of an MPI rank’s subdomain.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">map_blocks</span></code> = no communication (correct only for point-wise operations). <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code> = halo exchange (needed for stencils, filters, gradients).</p></li>
+<li><p>For NaN-rich data: fill before, mask after.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="zarr-save-a-dataset-and-open-it-again">
+<h2>4. Zarr: save a dataset (and open it again)<a class="headerlink" href="#zarr-save-a-dataset-and-open-it-again" title="Link to this heading">#</a></h2>
+<blockquote>
+<div><p>Optional in the workshop: skip this section if you are short of time. It can be run on its own, so you can come back to it later.</p>
+</div></blockquote>
+<p>Zarr stores each chunk as a separate compressed file, and the metadata in small JSON files. It is the format Copernicus Marine uses in the cloud, and the format in which <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> writes all its intermediate results (<code class="docutils literal notranslate"><span class="pre">diff.zarr</span></code>, <code class="docutils literal notranslate"><span class="pre">emission.zarr</span></code>, …). This makes it possible to restart the workflow from any step.</p>
+<p>Let’s save the one-week SST subset locally. The data are downloaded (again in parallel) and written to disk.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># drop_encoding(): discard the compression settings of the remote store and let Zarr choose</span>
+<span class="n">sst</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"thetao"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_encoding</span><span class="p">()</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="s2">"glorys_sst.zarr"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>A Zarr store is a directory. Let’s look inside.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">store</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"glorys_sst.zarr"</span><span class="p">)</span>
+<span class="n">files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">files</span><span class="p">),</span> <span class="s2">"files, total"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">files</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"MB"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">files</span><span class="p">[:</span><span class="mi">12</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">store</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Open it again with <code class="docutils literal notranslate"><span class="pre">xr.open_zarr()</span></code>. As with the remote data, the dataset is lazy (backed by Dask) again. With Zarr, local and cloud data are handled in the same way.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst_local</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_zarr</span><span class="p">(</span><span class="s2">"glorys_sst.zarr"</span><span class="p">)</span>
+<span class="n">sst_local</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>Write with <code class="docutils literal notranslate"><span class="pre">.to_zarr()</span></code>, read with <code class="docutils literal notranslate"><span class="pre">xr.open_zarr()</span></code>. Both are chunk-aware and run in parallel.</p></li>
+<li><p>A remote (cloud) Zarr store and a local one are used in the same way.</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="healpix-an-equal-area-grid-for-fish-tracking">
+<h2>5. HEALPix: an equal-area grid for fish tracking<a class="headerlink" href="#healpix-an-equal-area-grid-for-fish-tracking" title="Link to this heading">#</a></h2>
+<p>GLORYS lives on a regular latitude/longitude grid. Such a grid has a drawback for a movement model: the cells get smaller towards the poles (a 1/12° cell is about 9 km × 9 km at the equator, but 9 km × 4.5 km at 60°N). <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> limits the distance a fish can swim in a day. This constraint is much easier to compute when all cells have the same area and the distances to neighbouring cells are uniform.</p>
+<p><a class="reference external" href="https://healpix.sourceforge.io/">HEALPix</a> (Hierarchical Equal Area isoLatitude Pixelisation) divides the sphere into 12 base cells, and each increase of the <em>resolution level</em> splits every cell into 4.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Level</p></th>
+<th class="head"><p>Number of cells</p></th>
+<th class="head"><p>Cell size (approx.)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>12</p></td>
+<td><p>6 400 km</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>12 288</p></td>
+<td><p>200 km</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>786 432</p></td>
+<td><p>25 km</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>12 582 912</p></td>
+<td><p>6 km</p></td>
+</tr>
+<tr class="row-even"><td><p>12</p></td>
+<td><p>201 326 592</p></td>
+<td><p>1.6 km</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>HEALPix is one <em>Discrete Global Grid System</em> (DGGS). Others include H3 (hexagons) and rHEALPix. The Python package <a class="reference external" href="https://github.com/xarray-contrib/xdggs"><code class="docutils literal notranslate"><span class="pre">xdggs</span></code></a> adds DGGS support to xarray. The dataset gets a <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code> coordinate in place of <code class="docutils literal notranslate"><span class="pre">latitude</span></code>/<code class="docutils literal notranslate"><span class="pre">longitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">xdggs</span></code> can compute cell centres, polygons and neighbouring cells, and plot them.</p>
+<section id="convert-glorys-to-healpix">
+<h3>Convert GLORYS to HEALPix<a class="headerlink" href="#convert-glorys-to-healpix" title="Link to this heading">#</a></h3>
+<p>Here we use <a class="reference external" href="https://github.com/GRID4EARTH/healpix-resample"><code class="docutils literal notranslate"><span class="pre">healpix-resample</span></code></a>, a small package developed in the <a class="reference external" href="https://grid4earth.eu/">GRID4EARTH</a> project (and used by <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code>), which interpolates values at arbitrary longitude/latitude points onto a HEALPix grid. There are three steps:</p>
+<ol class="arabic simple">
+<li><p>Give the longitudes and latitudes of the GLORYS grid points to the resampler (the interpolation weights are computed only once).</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">resample()</span></code> on the values (one row per time step).</p></li>
+<li><p>Turn the result back into an <code class="docutils literal notranslate"><span class="pre">xarray.Dataset</span></code> with a <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code> coordinate, and tell <code class="docutils literal notranslate"><span class="pre">xdggs</span></code> which grid it is (HEALPix and its level).</p></li>
+</ol>
+<p>The small function below bundles these three steps, so that the conversion can be called in one line. <code class="docutils literal notranslate"><span class="pre">BilinearResampler</span></code> is the simplest interpolation method. The package also provides nearest-neighbour, bicubic, conservative and other resamplers, used in the same way. <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> (<code class="docutils literal notranslate"><span class="pre">regrid_dataset_hpresample</span></code> in the next notebook) combines several of them to handle the coastline properly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">to_healpix</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="s2">"thetao"</span><span class="p">,</span> <span class="n">ellipsoid</span><span class="o">=</span><span class="s2">"WGS84"</span><span class="p">):</span>
+    <span class="c1"># interpolate a (time, latitude, longitude) variable onto a HEALPix grid</span>
+    <span class="c1"># 1. flatten the grid points into 1-D arrays of longitude and latitude</span>
+    <span class="n">lon2d</span><span class="p">,</span> <span class="n">lat2d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">ds</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">resampler</span> <span class="o">=</span> <span class="n">BilinearResampler</span><span class="p">(</span>
+        <span class="n">lon_deg</span><span class="o">=</span><span class="n">lon2d</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+        <span class="n">lat_deg</span><span class="o">=</span><span class="n">lat2d</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">),</span>
+        <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="c1"># 2. interpolate: rows = time steps, columns = grid points</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">ds</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">resampler</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="c1"># 3. back to xarray, with cell_ids instead of latitude/longitude</span>
+    <span class="n">grid_info</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"grid_name"</span><span class="p">:</span> <span class="s2">"healpix"</span><span class="p">,</span> <span class="s2">"level"</span><span class="p">:</span> <span class="n">level</span><span class="p">,</span> <span class="s2">"indexing_scheme"</span><span class="p">:</span> <span class="s2">"nested"</span><span class="p">,</span> <span class="s2">"ellipsoid"</span><span class="p">:</span> <span class="n">ellipsoid</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+        <span class="p">{</span><span class="n">var</span><span class="p">:</span> <span class="p">((</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"cell_ids"</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">cell_data</span><span class="p">,</span> <span class="n">ds</span><span class="p">[</span><span class="n">var</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">)},</span>
+        <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">ds</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="s2">"cell_ids"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"cell_ids"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">cell_ids</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">),</span> <span class="n">grid_info</span><span class="p">)},</span>
+    <span class="p">)</span>
+
+
+<span class="n">refinement_level</span> <span class="o">=</span> <span class="mi">8</span>  <span class="c1"># cells of about 25 km; pangeo-fish usually uses 10 to 12</span>
+<span class="n">sst_healpix</span> <span class="o">=</span> <span class="n">to_healpix</span><span class="p">(</span><span class="n">sst_local</span><span class="o">.</span><span class="n">compute</span><span class="p">(),</span> <span class="n">refinement_level</span><span class="p">)</span>
+<span class="n">sst_healpix</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The only spatial dimension of the dataset is now <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code>, instead of <code class="docutils literal notranslate"><span class="pre">latitude</span></code> and <code class="docutils literal notranslate"><span class="pre">longitude</span></code>. The attributes of <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code> describe the grid. <code class="docutils literal notranslate"><span class="pre">xdggs.decode()</span></code> reads them and enables the <code class="docutils literal notranslate"><span class="pre">.dggs</span></code> accessor.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst_healpix</span> <span class="o">=</span> <span class="n">xdggs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">sst_healpix</span><span class="p">)</span>
+<span class="n">sst_healpix</span><span class="o">.</span><span class="n">dggs</span><span class="o">.</span><span class="n">grid_info</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># cell centres computed by xdggs from the cell ids</span>
+<span class="n">sst_healpix</span><span class="o">.</span><span class="n">dggs</span><span class="o">.</span><span class="n">cell_centers</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="plot-on-the-healpix-grid">
+<h3>Plot on the HEALPix grid<a class="headerlink" href="#plot-on-the-healpix-grid" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">.dggs.explore()</span></code> draws each cell as a polygon on an interactive map (zoom in to see the equal-area cells; note that the cells do not follow the meridians).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst_healpix</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">dggs</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">"RdYlBu_r"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="chunks-on-healpix-which-chunk-contains-brest">
+<h3>Chunks on HEALPix: which chunk contains Brest?<a class="headerlink" href="#chunks-on-healpix-which-chunk-contains-brest" title="Link to this heading">#</a></h3>
+<p>The cell ids above use the <strong>nested</strong> numbering: the 4 children of cell <code class="docutils literal notranslate"><span class="pre">p</span></code> are <code class="docutils literal notranslate"><span class="pre">4p</span></code>, <code class="docutils literal notranslate"><span class="pre">4p+1</span></code>, <code class="docutils literal notranslate"><span class="pre">4p+2</span></code> and <code class="docutils literal notranslate"><span class="pre">4p+3</span></code>. So an integer division gives the parent: <code class="docutils literal notranslate"><span class="pre">cell_id</span> <span class="pre">//</span> <span class="pre">4</span></code> is the parent one level up, and <code class="docutils literal notranslate"><span class="pre">cell_id</span> <span class="pre">//</span> <span class="pre">4**k</span></code> is the ancestor <code class="docutils literal notranslate"><span class="pre">k</span></code> levels up.</p>
+<p>Now cut the global list of cells into chunks of <code class="docutils literal notranslate"><span class="pre">4**k</span></code> cells. Chunk number <code class="docutils literal notranslate"><span class="pre">n</span></code> holds exactly the cells whose ancestor is cell <code class="docutils literal notranslate"><span class="pre">n</span></code> of level <code class="docutils literal notranslate"><span class="pre">level</span> <span class="pre">-</span> <span class="pre">k</span></code>. <strong>A chunk is a piece of the Earth</strong>, and most neighbours of a cell are in the same chunk.</p>
+<p>First, find the cell of Brest, and its chunk for several chunk sizes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">brest_lon</span><span class="p">,</span> <span class="n">brest_lat</span> <span class="o">=</span> <span class="o">-</span><span class="mf">4.49</span><span class="p">,</span> <span class="mf">48.39</span>
+
+<span class="c1"># the cell whose centre is the closest to Brest</span>
+<span class="n">centers</span> <span class="o">=</span> <span class="n">sst_healpix</span><span class="o">.</span><span class="n">dggs</span><span class="o">.</span><span class="n">cell_centers</span><span class="p">()</span>
+<span class="n">lon</span> <span class="o">=</span> <span class="p">(</span><span class="n">centers</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">+</span> <span class="mi">180</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span> <span class="o">-</span> <span class="mi">180</span>
+<span class="n">lat</span> <span class="o">=</span> <span class="n">centers</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">dist2</span> <span class="o">=</span> <span class="p">((</span><span class="n">lon</span> <span class="o">-</span> <span class="n">brest_lon</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="n">brest_lat</span><span class="p">)))</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">lat</span> <span class="o">-</span> <span class="n">brest_lat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="n">cell_ids</span> <span class="o">=</span> <span class="n">sst_healpix</span><span class="p">[</span><span class="s2">"cell_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">brest_cell</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">cell_ids</span><span class="p">[</span><span class="n">dist2</span><span class="o">.</span><span class="n">argmin</span><span class="p">()])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"level </span><span class="si">{</span><span class="n">refinement_level</span><span class="si">}</span><span class="s2">: Brest is in cell </span><span class="si">{</span><span class="n">brest_cell</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">refinement_level</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">n_chunks</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">**</span> <span class="p">(</span><span class="n">refinement_level</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"chunks of 4**</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> cells: </span><span class="si">{</span><span class="n">n_chunks</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> chunks on the globe, "</span>
+        <span class="sa">f</span><span class="s2">"Brest is in chunk </span><span class="si">{</span><span class="n">brest_cell</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2"> (= cell </span><span class="si">{</span><span class="n">brest_cell</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2"> of level </span><span class="si">{</span><span class="n">refinement_level</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">k</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Change <code class="docutils literal notranslate"><span class="pre">refinement_level</span></code> in the conversion cell above (try 9 or 10), run the cells again and compare: the cell id of Brest changes, but the chunk that is a cell of level 2 keeps the same number.</p>
+<p>Now draw the chunks. One colour is one chunk of <code class="docutils literal notranslate"><span class="pre">4**k</span></code> cells.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">k</span> <span class="o">=</span> <span class="mi">4</span>  <span class="c1"># chunks of 4**k cells: try 2, 4 and 6</span>
+
+<span class="n">chunk_of_cell</span> <span class="o">=</span> <span class="n">cell_ids</span> <span class="o">//</span> <span class="mi">4</span><span class="o">**</span><span class="n">k</span>
+<span class="n">chunks_here</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">chunk_of_cell</span><span class="p">)</span>
+<span class="n">n_chunks</span> <span class="o">=</span> <span class="mi">12</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">**</span> <span class="p">(</span><span class="n">refinement_level</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"chunks of </span><span class="si">{</span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2"> cells: our region touches </span><span class="si">{</span><span class="n">chunks_here</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> chunks out of </span><span class="si">{</span><span class="n">n_chunks</span><span class="si">}</span><span class="s2"> on the globe"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"chunk numbers:"</span><span class="p">,</span> <span class="n">chunks_here</span><span class="p">)</span>
+
+<span class="n">colour</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">chunks_here</span><span class="p">,</span> <span class="n">chunk_of_cell</span><span class="p">)</span> <span class="o">%</span> <span class="mi">10</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">colour</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"tab10"</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">60000</span> <span class="o">/</span> <span class="n">cell_ids</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">brest_lon</span><span class="p">,</span> <span class="n">brest_lat</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"longitude"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"latitude"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"HEALPix level </span><span class="si">{</span><span class="n">refinement_level</span><span class="si">}</span><span class="s2">, nested: one colour = one chunk of </span><span class="si">{</span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2"> cells</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"Brest (star) is in chunk </span><span class="si">{</span><span class="n">brest_cell</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span>
+<span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>With the nested numbering, a chunk of <code class="docutils literal notranslate"><span class="pre">4**k</span></code> cells is one cell of a coarser level: a compact piece of the Earth.</p></li>
+<li><p>To work on our region, only the few chunks printed above have to be read, out of all the chunks of the globe.</p></li>
+<li><p>With a numbering by rows of latitude (the <em>ring</em> numbering), a chunk would be a thin strip around the whole Earth: reading the Bay of Biscay would also read Asia and America. Cut the data along its structure, or you pay in useless reads and communication.</p></li>
+</ul>
+</div></blockquote>
+<p>Save the HEALPix dataset as Zarr. This is exactly the same kind of file that <code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> produces in step 3 of the next notebook (<code class="docutils literal notranslate"><span class="pre">diff-regridded.zarr</span></code>). <code class="docutils literal notranslate"><span class="pre">.dggs.encode(&quot;xdggs&quot;)</span></code> writes the grid information back into the attributes of <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code>, so that it can be decoded again after reading.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sst_healpix</span><span class="o">.</span><span class="n">dggs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"xdggs"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_encoding</span><span class="p">()</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="s2">"glorys_sst_healpix.zarr"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>
+<span class="n">xr</span><span class="o">.</span><span class="n">open_zarr</span><span class="p">(</span><span class="s2">"glorys_sst_healpix.zarr"</span><span class="p">)</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">xdggs</span><span class="o">.</span><span class="n">decode</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>All HEALPix cells have the same area, which is the property a movement model needs.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">healpix-resample</span></code> (GRID4EARTH), data at arbitrary longitudes/latitudes can be interpolated onto HEALPix in three lines.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">xdggs</span></code>, a HEALPix dataset has a <code class="docutils literal notranslate"><span class="pre">cell_ids</span></code> coordinate with attributes describing the grid. <code class="docutils literal notranslate"><span class="pre">xdggs.decode()</span></code> enables the <code class="docutils literal notranslate"><span class="pre">.dggs</span></code> accessor (cell centres, polygons, <code class="docutils literal notranslate"><span class="pre">explore()</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pangeo-fish</span></code> regrids the model-versus-tag comparison onto HEALPix, stores it as Zarr, and performs the localisation on that grid.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+<section id="clean-up">
+<h2>6. Clean up<a class="headerlink" href="#clean-up" title="Link to this heading">#</a></h2>
+<p>Before moving on to the next notebook, close the Dask cluster (each notebook starts its own).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="going-further">
+<h2>Going further<a class="headerlink" href="#going-further" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The <a class="reference external" href="https://tutorial.xarray.dev/">Xarray tutorial</a> and the <a class="reference external" href="https://gallery.pangeo.io/">Pangeo gallery</a>.</p></li>
+<li><p>The <a class="reference external" href="https://tutorial.dask.org/">Dask tutorial</a> and the Dask documentation on <a class="reference external" href="https://docs.dask.org/en/stable/array-overlap.html">overlapping computations</a>.</p></li>
+<li><p>The <a class="reference external" href="https://toolbox-docs.marine.copernicus.eu/">Copernicus Marine toolbox documentation</a>.</p></li>
+<li><p><a class="reference external" href="https://xdggs.readthedocs.io/">xdggs</a> and the <a class="reference external" href="https://github.com/xarray-contrib/xdggs">DGGS community</a>.</p></li>
+<li><p>The <a class="reference external" href="https://grid4earth.eu/">GRID4EARTH</a> packages: <a class="reference external" href="https://github.com/GRID4EARTH/healpix-geo">healpix-geo</a> (cell ids, geometry), <a class="reference external" href="https://github.com/GRID4EARTH/healpix-resample">healpix-resample</a> (used above), <a class="reference external" href="https://github.com/GRID4EARTH/healpix-convert">healpix-convert</a> (convert whole Zarr datasets such as ERA5 or CAMS to HEALPix DGGS Zarr with Dask), <a class="reference external" href="https://github.com/GRID4EARTH/healpix-plot">healpix-plot</a> (static maps).</p></li>
+<li><p>The HEALPix paper: Górski et al. (2005), <em>HEALPix: A Framework for High-Resolution Discretization and Fast Analysis of Data Distributed on the Sphere</em>, ApJ 622, 759, <a class="reference external" href="https://doi.org/10.1086/427976">doi:10.1086/427976</a>.</p></li>
+</ul>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p>For the HEALPix grid used in this notebook (the HEALPix DGGS on an ellipsoid) and the GRID4EARTH Python packages, please refer to and cite:</p>
+<ul class="simple">
+<li><p>Odaka, T., Delouis, J.-M., Magin, J., Gueguen, C., Cap, E., Fouilloux, A., Bovy, B., Richard, P., Chan, W. T., Chrapkiewicz, K. M., and Kmoch, A.: Grid4Earth: An Open-Source Python Ecosystem for Geospatial Data Integration Using an Ellipsoidal HEALPix DGGS, <em>Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.</em>, L-4/W1-2026, 189–195, <a class="reference external" href="https://doi.org/10.5194/isprs-archives-L-4-W1-2026-189-2026">https://doi.org/10.5194/isprs-archives-L-4-W1-2026-189-2026</a>, 2026.</p></li>
+</ul>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "pangeo-fish"
+        },
+        kernelOptions: {
+            name: "pangeo-fish",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'pangeo-fish'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="three-kinds-of-parallelism.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Three kinds of parallel work</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="chunking_introduction.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Data chunking</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">1. Setup</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#import-the-libraries">Import the libraries</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#start-a-dask-cluster">Start a Dask cluster</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#log-in-to-copernicus-marine-first-time-only">Log in to Copernicus Marine (first time only)</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-glorys-with-xarray">2. Open GLORYS with Xarray</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#select-a-subset">Select a subset</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plot">Plot</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-series-at-a-single-point">Time series at a single point</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dask-lazy-and-parallel-computation">3. Dask: lazy and parallel computation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#look-at-the-task-graph">Look at the task graph</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonus-chunks-are-domain-decomposition-halo-exchange-with-map-overlap">Bonus: chunks are domain decomposition — halo exchange with <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#look-at-the-task-graph-and-at-the-dashboard">Look at the task graph and at the dashboard</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zarr-save-a-dataset-and-open-it-again">4. Zarr: save a dataset (and open it again)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#healpix-an-equal-area-grid-for-fish-tracking">5. HEALPix: an equal-area grid for fish tracking</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convert-glorys-to-healpix">Convert GLORYS to HEALPix</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-on-the-healpix-grid">Plot on the HEALPix grid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks-on-healpix-which-chunk-contains-brest">Chunks on HEALPix: which chunk contains Brest?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clean-up">6. Clean up</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#going-further">Going further</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Tina Odaka
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Data chunking &#8212; How do we cut the Earth? Distributing data and computations</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chunking_introduction';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Parallel computing with Dask" href="dask_introduction.html" />
+    <link rel="prev" title="Working with ocean model data in Python: Xarray, Dask, Zarr and HEALPix" href="01-glorys-xarray-dask-zarr-healpix.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">How do we cut the Earth? Distributing data and computations</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    How do we cut the Earth?
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Before the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="users-getting-started.html">Registration (the first thing we do)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo-eosc.html">On the day: using Pangeo@EOSC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jupyterlab-basics.html">JupyterLab tips</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 1 — Cut the ocean</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="three-kinds-of-parallelism.html">Three kinds of parallel work</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 2 — Cut the data</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01-glorys-xarray-dask-zarr-healpix.html">GLORYS: Xarray, Dask, Zarr, HEALPix</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Data chunking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dask_introduction.html">Dask and the dashboard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo.html">Pangeo, Zarr and friends</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 3 — Cut the Earth</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="healpix-grid4earth.html">HEALPix, DGGS and GRID4EARTH</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 4 — Cut the work</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="open-science.html">Open science and reproducibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="llm-parallel-computing.html">Delegating to LLM agents is parallel computing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02-why-is-this-llm-code-slow.html">Why is this LLM code slow?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cubes-and-clouds.html">Hands-on 5: Cubes and Clouds (self-paced, certificate)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Going further</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="afterword/resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://pangeo-eosc.vm.fedcloud.eu/hub/user-redirect/git-pull?repo=https%3A//github.com/tinaok/IMT-2026&urlpath=lab/tree/IMT-2026/docs/chunking_introduction.ipynb&branch=main" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on JupyterHub"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="JupyterHub logo" src="_static/images/logo_jupyterhub.svg">
+  </span>
+<span class="btn__text-container">JupyterHub</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026/issues/new?title=Issue%20on%20page%20%2Fchunking_introduction.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/chunking_introduction.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Data chunking</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data">Data</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">Setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-glorys">Open GLORYS</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-chunk">What is a <strong>chunk</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-chunks">Using chunks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operations-on-a-chunked-dataset">Operations on a chunked dataset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-small-is-too-small">How small is too small?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#so-why-chunks">So, why chunks?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks-and-files">Chunks and files</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zarr-storage-format">Zarr storage format</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#same-data-two-chunkings-arco-at-copernicus-marine">Same data, two chunkings: ARCO at Copernicus Marine</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="data-chunking">
+<h1>Data chunking<a class="headerlink" href="#data-chunking" title="Link to this heading">#</a></h1>
+<blockquote>
+<div><p>Adapted from the Pangeo course at EGU 2025, <a class="reference external" href="https://pangeo-data.github.io/egu-2025-course/chunking-introduction"><em>Data chunking</em></a> by Tina Odaka, Pier Lorenzo Marasco, Anne Fouilloux, Guillaume Eynard-Bontemps and contributors (MIT licence). The text and the figures are theirs. The data are different: here we use the GLORYS ocean reanalysis from Copernicus Marine, the same dataset as in the rest of this course.</p>
+</div></blockquote>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>Why does chunking matter?</p></li>
+<li><p>How can I read a dataset by chunks, so that it fits in memory?</p></li>
+</ul>
+<p><strong>Objectives</strong></p>
+<ul class="simple">
+<li><p>Learn what a chunk is, and how to choose its size</p></li>
+<li><p>Learn how Zarr writes chunks on disk</p></li>
+<li><p>See the same dataset published with two different chunkings (ARCO)</p></li>
+</ul>
+</div></blockquote>
+<section id="context">
+<h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>When dealing with large data files or collections, it’s often impossible to load all the data you want to analyze into a single computer’s RAM at once. This is a situation where the Pangeo ecosystem can help you a lot. Xarray offers the possibility to work lazily on data <strong>chunks</strong>, which means pieces of an entire dataset. By reading a dataset in <strong>chunks</strong> we can process our data piece by piece on a single computer and even on a distributed computing cluster using Dask (Cloud or HPC for instance).</p>
+<p>How we will process these ‘chunks’ in a parallel environment will be discussed in <a class="reference internal" href="dask_introduction.html"><span class="std std-doc">dask_introduction</span></a>. The concept of <strong>chunk</strong> will be explained here.</p>
+<p>When we process our data piece by piece, it’s easier to have our input or output data also saved in <strong>chunks</strong>. <a class="reference external" href="https://zarr.readthedocs.io/en/stable/">Zarr</a> is the reference library in the Pangeo ecosystem to save our Xarray multidimensional datasets in <strong>chunks</strong>.</p>
+<p><strong>Link with this morning.</strong> A chunk is a domain decomposition, applied to data instead of a model grid. The three questions are the same: where do I cut, what crosses the cut, who checks that the pieces fit back together?</p>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading">#</a></h3>
+<p>We use <strong>GLORYS12</strong>, the global ocean reanalysis of <a class="reference external" href="https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description">Copernicus Marine</a>: daily fields at 1/12 degree, 50 depth levels, from 1993 to today. We read the sea temperature <code class="docutils literal notranslate"><span class="pre">thetao</span></code> over the north-east Atlantic for the year 2020.</p>
+</section>
+</section>
+<section id="setup">
+<h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
+<p>Log in to Copernicus Marine (first time only: the credentials are then stored in your home directory).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copernicusmarine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="n">xr</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">display_expand_attrs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">credentials_file</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".copernicusmarine"</span> <span class="o">/</span> <span class="s2">".copernicusmarine-credentials"</span>
+<span class="k">if</span> <span class="n">credentials_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Copernicus Marine credentials found:"</span><span class="p">,</span> <span class="n">credentials_file</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">login</span><span class="p">()</span>  <span class="c1"># asks for your username and password (first time only)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="open-glorys">
+<h2>Open GLORYS<a class="headerlink" href="#open-glorys" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">glorys</span> <span class="o">=</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span>
+    <span class="n">dataset_id</span><span class="o">=</span><span class="s2">"cmems_mod_glo_phy_my_0.083deg_P1D-m"</span><span class="p">,</span>
+    <span class="n">variables</span><span class="o">=</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">],</span>
+    <span class="n">minimum_longitude</span><span class="o">=-</span><span class="mi">14</span><span class="p">,</span>
+    <span class="n">maximum_longitude</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">minimum_latitude</span><span class="o">=</span><span class="mi">46</span><span class="p">,</span>
+    <span class="n">maximum_latitude</span><span class="o">=</span><span class="mi">59</span><span class="p">,</span>
+    <span class="n">start_datetime</span><span class="o">=</span><span class="s2">"2020-01-01"</span><span class="p">,</span>
+    <span class="n">end_datetime</span><span class="o">=</span><span class="s2">"2020-12-31"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">glorys</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Opening took a few seconds, and no temperature value has been read yet. <code class="docutils literal notranslate"><span class="pre">copernicusmarine.open_dataset</span></code> gives Xarray a <strong>Dask array</strong> instead of a NumPy array: a description of the data, cut in chunks, that will be read only when needed.</p>
+<p>Click on the small disk icon at the right of <code class="docutils literal notranslate"><span class="pre">thetao</span></code> in the display above, or run the next cell.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">thetao</span> <span class="o">=</span> <span class="n">glorys</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"total size       : </span><span class="si">{</span><span class="n">thetao</span><span class="o">.</span><span class="n">nbytes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"shape            : </span><span class="si">{</span><span class="n">thetao</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">thetao</span><span class="o">.</span><span class="n">dims</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"size of one chunk: </span><span class="si">{</span><span class="n">thetao</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">chunksize</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"number of chunks : </span><span class="si">{</span><span class="n">thetao</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">npartitions</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">thetao</span><span class="o">.</span><span class="n">data</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Go further</strong></p>
+<ul class="simple">
+<li><p>Is the total size bigger than the memory of your server? (Look at the bottom bar of JupyterLab, or run <code class="docutils literal notranslate"><span class="pre">!free</span> <span class="pre">-g</span></code>.)</p></li>
+<li><p>Remove <code class="docutils literal notranslate"><span class="pre">start_datetime</span></code> and <code class="docutils literal notranslate"><span class="pre">end_datetime</span></code> in the cell above and open the dataset again. How big is it now? How long did opening take?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="what-is-a-chunk">
+<h2>What is a <strong>chunk</strong><a class="headerlink" href="#what-is-a-chunk" title="Link to this heading">#</a></h2>
+<p><strong>Chunking</strong> is splitting a dataset into small pieces.</p>
+<p>The original dataset is in one piece, and we split it into several smaller pieces, so that we can process our data block by block, or <strong>chunk</strong> by <strong>chunk</strong>.</p>
+<p><img alt="Dask array" src="https://examples.dask.org/_images/dask-array-black-text.svg" /></p>
+<p>Each small piece is an ordinary NumPy array. The Dask array on the right is only the list of these pieces and the way to obtain each of them.</p>
+</section>
+<section id="using-chunks">
+<h2>Using chunks<a class="headerlink" href="#using-chunks" title="Link to this heading">#</a></h2>
+<p>Xarray <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> and <code class="docutils literal notranslate"><span class="pre">DataArray</span></code> objects have a <code class="docutils literal notranslate"><span class="pre">chunk</span></code> function. We can use it to change the chunk size of our dataset.</p>
+<p>As we would like to play with a small array, we first select a subset of the data: the sea surface temperature of one day.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">test</span> <span class="o">=</span> <span class="n">thetao</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">test</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">test</span></code> has two dimensions (<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>). We cut it into pieces of 60 x 60 points using the following command.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">test</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">chunk</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">chunks</span><span class="p">)</span>
+<span class="n">test</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Count the <strong>chunks</strong> in the picture above. They are named (0,0), (0,1), … as you can see in the next visualisation.</p>
+</section>
+<section id="operations-on-a-chunked-dataset">
+<h2>Operations on a chunked dataset<a class="headerlink" href="#operations-on-a-chunked-dataset" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">visualize</span><span class="p">())</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># graphviz is not installed</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"visualize() is not available here:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">test.data</span></code> is the array behind the Xarray <code class="docutils literal notranslate"><span class="pre">DataArray</span></code>: a <a class="reference external" href="https://docs.dask.org/en/stable/array.html"><strong>Dask Array</strong></a> when chunking is used, a NumPy array otherwise.</p>
+<p>We will come back to Dask arrays and to this graph in the next notebook, <a class="reference internal" href="dask_introduction.html"><span class="std std-doc">dask_introduction</span></a>.</p>
+<p>When applying the <code class="docutils literal notranslate"><span class="pre">chunk</span></code> function you may have the impression that the chunk size just changes and everything will be fine.</p>
+<p>However, as you can see in the graph above, Xarray actually has to fetch at least one entire <strong>initial</strong> chunk (the one defined when the dataset was opened) before cutting it smaller, or even before selecting a single value. This is true for any function on any value: Xarray works by loading entire chunks.</p>
+<p>You can imagine that it is not optimal to load a whole file as a single chunk, or to start from initial chunks that are too big (your Jupyter kernel may crash!). Choosing an appropriate chunk size is really important, and it depends on your analysis.</p>
+<p>The Dask team wrote a really nice article on <a class="reference external" href="https://blog.dask.org/2021/11/02/choosing-dask-chunk-sizes">how to choose the right chunk size</a>.</p>
+<blockquote>
+<div><p><strong>Go further</strong></p>
+<p>Try different ways of specifying the chunks of <code class="docutils literal notranslate"><span class="pre">thetao.isel(time=0,</span> <span class="pre">depth=0)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">chunks=&quot;auto&quot;</span></code>: Xarray relies on Dask to pick a size</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chunks=-1</span></code>: the entire array is a single chunk</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chunks=&quot;1MiB&quot;</span></code>: Xarray aims at this size in memory</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chunks={&quot;latitude&quot;:</span> <span class="pre">-1,</span> <span class="pre">&quot;longitude&quot;:</span> <span class="pre">50}</span></code>: the whole latitude dimension, cut every 50 points in longitude (strips)</p></li>
+<li><p>Compare the shape of the chunks, their size, the number of tasks, <code class="docutils literal notranslate"><span class="pre">data.visualize()</span></code>… What do you see?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="how-small-is-too-small">
+<h2>How small is too small?<a class="headerlink" href="#how-small-is-too-small" title="Link to this heading">#</a></h2>
+<p>This morning: the more ranks, the more halo to exchange. With Dask, every chunk is at least one task, and every task costs the scheduler a little time (of the order of a millisecond). Let’s measure it: the same computation, on the same data, with four chunk sizes.</p>
+<p>We load one month of sea surface temperature in memory first, so that we measure the computation only, not the download.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">sst_june</span> <span class="o">=</span> <span class="n">thetao</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2020-06"</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sst_june</span><span class="o">.</span><span class="n">nbytes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> MiB in memory, shape </span><span class="si">{</span><span class="n">sst_june</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">sst_june</span><span class="o">.</span><span class="n">chunk</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">size</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">:</span> <span class="n">size</span><span class="p">})</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">x</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"chunks of </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;3</span><span class="si">}</span><span class="s2"> points: </span><span class="si">{</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">npartitions</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2"> chunks, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">())</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2"> tasks, </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2"> s"</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>The data and the result are the same in the four lines. What changes?</p></li>
+<li><p>Which line is the fastest? Is it the one with the most chunks, the one with the fewest?</p></li>
+<li><p>With a single chunk (<code class="docutils literal notranslate"><span class="pre">-1</span></code>), how many CPUs can work at the same time?</p></li>
+<li><p>Rule of thumb from the Dask team: chunks of about 100 MiB, and a graph of fewer than about 100 000 tasks. Where do our four lines stand?</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="so-why-chunks">
+<h2>So, why chunks?<a class="headerlink" href="#so-why-chunks" title="Link to this heading">#</a></h2>
+<p>In the end, chunks are mandatory for accessing files or datasets that are bigger than a single computer’s memory. If all the data have to be accessed, it can be done sequentially, the chunks being processed one after the other.</p>
+<p>Moreover, chunks allow distributed processing, and so a faster data analysis, as seen in the next notebook.</p>
+<section id="chunks-and-files">
+<h3>Chunks and files<a class="headerlink" href="#chunks-and-files" title="Link to this heading">#</a></h3>
+<p>What Xarray can do with chunks also depends on the file format of the input or the output. Most modern file formats store a dataset, or a single file, in chunks. NetCDF4 uses chunks on disk through HDF5: any read in a NetCDF4 file loads at least one chunk of this file. So when Xarray reads one of its own chunks, it takes advantage of the file chunking and does not have to read the entire file.</p>
+<p>Yet, it is really important to note that <strong>Xarray chunks and file chunks are not necessarily the same</strong>. It is however a really good idea to configure the Xarray chunks so that they align well with the chunks of the input file (ideally, one Xarray chunk contains one or several file chunks).</p>
+</section>
+</section>
+<section id="zarr-storage-format">
+<h2>Zarr storage format<a class="headerlink" href="#zarr-storage-format" title="Link to this heading">#</a></h2>
+<p>Let’s save our chunked array with Zarr and look at what is written on disk.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">test</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"thetao"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_encoding</span><span class="p">()</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="s2">"test.zarr"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Warning</strong></p>
+<p>A <code class="docutils literal notranslate"><span class="pre">DataArray</span></code> cannot be saved as Zarr directly: convert it to a <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> first (<code class="docutils literal notranslate"><span class="pre">to_dataset</span></code>).</p>
+</div></blockquote>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"test.zarr"</span><span class="p">)</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2"> bytes  </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Exercise</strong></p>
+<ul class="simple">
+<li><p>Did you find, in the Zarr store, the <strong>chunks</strong> we defined previously? How many files are there for <code class="docutils literal notranslate"><span class="pre">thetao</span></code>?</p></li>
+<li><p>Open the metadata file of <code class="docutils literal notranslate"><span class="pre">thetao</span></code> (<code class="docutils literal notranslate"><span class="pre">test.zarr/thetao/zarr.json</span></code> with Zarr version 3, <code class="docutils literal notranslate"><span class="pre">test.zarr/thetao/.zarray</span></code> with version 2): where is the chunk size written?</p></li>
+<li><p>Change <code class="docutils literal notranslate"><span class="pre">test.chunk(60)</span></code> to <code class="docutils literal notranslate"><span class="pre">test.chunk(20)</span></code> above, write the store again, and list the files again.</p></li>
+</ul>
+</div></blockquote>
+<p>The main characteristics of the Zarr format are the following:</p>
+<ul class="simple">
+<li><p>Every chunk of a Zarr dataset is stored as a single file (or a single object in a cloud object store).</p></li>
+<li><p>Each array has a small metadata file, which says how the array is chunked and compressed, and so where to find each piece.</p></li>
+</ul>
+<p>A reader that needs one small region reads the metadata, then <strong>only the chunks that cover this region</strong>. On object storage in the cloud, each chunk can be fetched by a different worker at the same time. This is why Zarr is called an Analysis-Ready, Cloud-Optimized (ARCO) format.</p>
+</section>
+<section id="same-data-two-chunkings-arco-at-copernicus-marine">
+<h2>Same data, two chunkings: ARCO at Copernicus Marine<a class="headerlink" href="#same-data-two-chunkings-arco-at-copernicus-marine" title="Link to this heading">#</a></h2>
+<p>No single cut is good for every question.</p>
+<ul class="simple">
+<li><p>To draw <strong>one map</strong>, you want chunks that are wide in space and thin in time.</p></li>
+<li><p>To draw <strong>one time series</strong> at a point, you want chunks that are long in time and small in space.</p></li>
+</ul>
+<p>Copernicus Marine therefore publishes each dataset <strong>twice</strong>, as two Zarr stores with the same values and different chunks: <code class="docutils literal notranslate"><span class="pre">arco-geo-series</span></code> and <code class="docutils literal notranslate"><span class="pre">arco-time-series</span></code>. The toolbox normally chooses for you. Here we ask for each of them explicitly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+    <span class="n">dataset_id</span><span class="o">=</span><span class="s2">"cmems_mod_glo_phy_my_0.083deg_P1D-m"</span><span class="p">,</span>
+    <span class="n">variables</span><span class="o">=</span><span class="p">[</span><span class="s2">"thetao"</span><span class="p">],</span>
+    <span class="n">minimum_longitude</span><span class="o">=-</span><span class="mi">14</span><span class="p">,</span>
+    <span class="n">maximum_longitude</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">minimum_latitude</span><span class="o">=</span><span class="mi">46</span><span class="p">,</span>
+    <span class="n">maximum_latitude</span><span class="o">=</span><span class="mi">59</span><span class="p">,</span>
+    <span class="n">start_datetime</span><span class="o">=</span><span class="s2">"2020-01-01"</span><span class="p">,</span>
+    <span class="n">end_datetime</span><span class="o">=</span><span class="s2">"2020-12-31"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">geo</span> <span class="o">=</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">"arco-geo-series"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">series</span> <span class="o">=</span> <span class="n">copernicusmarine</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">"arco-time-series"</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)[</span><span class="s2">"thetao"</span><span class="p">]</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"dimensions               :"</span><span class="p">,</span> <span class="n">geo</span><span class="o">.</span><span class="n">dims</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"arco-geo-series  chunks  :"</span><span class="p">,</span> <span class="n">geo</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">chunksize</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"arco-time-series chunks  :"</span><span class="p">,</span> <span class="n">series</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">chunksize</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>A time series at one point (a whole year, one grid point), from each store:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">ts_from_geo</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">latitude</span><span class="o">=</span><span class="mf">48.0</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">ts_from_series</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">latitude</span><span class="o">=</span><span class="mf">48.0</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>A map (one day, the whole region), from each store:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">map_from_geo</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2020-06-15"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%%</span><span class="n">time</span>
+<span class="n">map_from_series</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="s2">"2020-06-15"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same time series:"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">ts_from_geo</span><span class="p">,</span> <span class="n">ts_from_series</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same map        :"</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">map_from_geo</span><span class="p">,</span> <span class="n">map_from_series</span><span class="p">,</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<blockquote>
+<div><p><strong>Questions</strong></p>
+<ul class="simple">
+<li><p>Which store is faster for the time series? For the map? By how much?</p></li>
+<li><p>For the slow case, how many chunks had to be downloaded, and how much of each chunk was actually used?</p></li>
+<li><p>pangeo-fish compares a fish tag with the model <strong>along time</strong>, then draws maps. Which store would you use for which step?</p></li>
+</ul>
+<p>A collection of NetCDF files can also be exposed as one virtual Zarr store, without copying the data, with <a class="reference external" href="https://fsspec.github.io/kerchunk/">kerchunk</a> or <a class="reference external" href="https://virtualizarr.readthedocs.io/">VirtualiZarr</a>. See the <a class="reference external" href="https://pangeo-data.github.io/egu-2025-course/chunking-introduction">original chapter of the EGU 2025 course</a>.</p>
+</div></blockquote>
+</section>
+<section id="conclusion">
+<h2>Conclusion<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<p>Understanding chunking is key to optimizing your data analysis when dealing with big datasets. In this notebook we learned how chunks save memory and access time, and that the right cut depends on the question. However, computations on big datasets can be very slow on a single CPU: to go faster we need to run the chunks in parallel. This is what you will do in the next notebook with Dask.</p>
+<blockquote>
+<div><p><strong>Key points</strong></p>
+<ul class="simple">
+<li><p>A chunk is a piece of an array. Xarray and Dask always read and compute whole chunks.</p></li>
+<li><p>Too small: too many tasks. Too big: it does not fit in memory, and nothing runs in parallel.</p></li>
+<li><p>Zarr writes one object per chunk, plus a small metadata file.</p></li>
+<li><p>Align your chunks with the chunks on disk, and choose the cut for your question.</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "pangeo-fish"
+        },
+        kernelOptions: {
+            name: "pangeo-fish",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'pangeo-fish'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="01-glorys-xarray-dask-zarr-healpix.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Working with ocean model data in Python: Xarray, Dask, Zarr and HEALPix</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="dask_introduction.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Parallel computing with Dask</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data">Data</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">Setup</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#open-glorys">Open GLORYS</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-is-a-chunk">What is a <strong>chunk</strong></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-chunks">Using chunks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#operations-on-a-chunked-dataset">Operations on a chunked dataset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-small-is-too-small">How small is too small?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#so-why-chunks">So, why chunks?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chunks-and-files">Chunks and files</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zarr-storage-format">Zarr storage format</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#same-data-two-chunkings-arco-at-copernicus-marine">Same data, two chunkings: ARCO at Copernicus Marine</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Tina Odaka
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

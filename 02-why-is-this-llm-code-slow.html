@@ -1,0 +1,1009 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Why is this LLM-written code slow? &#8212; How do we cut the Earth? Distributing data and computations</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/exercise.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '02-why-is-this-llm-code-slow';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Hands-on 5: Cubes and Clouds (self-paced, certificate)" href="cubes-and-clouds.html" />
+    <link rel="prev" title="Delegating to LLM agents is parallel computing" href="llm-parallel-computing.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">How do we cut the Earth? Distributing data and computations</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    How do we cut the Earth?
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Before the course</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="users-getting-started.html">Registration (the first thing we do)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo-eosc.html">On the day: using Pangeo@EOSC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="jupyterlab-basics.html">JupyterLab tips</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 1 — Cut the ocean</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="three-kinds-of-parallelism.html">Three kinds of parallel work</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 2 — Cut the data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01-glorys-xarray-dask-zarr-healpix.html">GLORYS: Xarray, Dask, Zarr, HEALPix</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chunking_introduction.html">Data chunking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dask_introduction.html">Dask and the dashboard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pangeo.html">Pangeo, Zarr and friends</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 3 — Cut the Earth</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="healpix-grid4earth.html">HEALPix, DGGS and GRID4EARTH</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Session 4 — Cut the work</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="open-science.html">Open science and reproducibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="llm-parallel-computing.html">Delegating to LLM agents is parallel computing</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Why is this LLM code slow?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cubes-and-clouds.html">Hands-on 5: Cubes and Clouds (self-paced, certificate)</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Going further</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="afterword/resources.html">Resources</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-launch-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Launch interactive content">
+    <i class="fas fa-rocket"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://pangeo-eosc.vm.fedcloud.eu/hub/user-redirect/git-pull?repo=https%3A//github.com/tinaok/IMT-2026&urlpath=lab/tree/IMT-2026/docs/02-why-is-this-llm-code-slow.ipynb&branch=main" target="_blank"
+   class="btn btn-sm dropdown-item"
+   title="Launch on JupyterHub"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  
+    <img alt="JupyterHub logo" src="_static/images/logo_jupyterhub.svg">
+  </span>
+<span class="btn__text-container">JupyterHub</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/tinaok/IMT-2026/issues/new?title=Issue%20on%20page%20%2F02-why-is-this-llm-code-slow.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/02-why-is-this-llm-code-slow.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Why is this LLM-written code slow?</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">Setup</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#synthetic-data">Synthetic data</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-a-compute-the-spatial-mean-of-the-work-function-for-every-day">Snippet A — “Compute the spatial mean of the work function for every day”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-b-work-on-small-chunks-to-be-memory-safe">Snippet B — “Work on small chunks to be memory-safe”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-c-compute-the-90th-percentile-of-temperature-over-time-for-each-pixel">Snippet C — “Compute the 90th percentile of temperature over time, for each pixel”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-d-compute-statistics-of-the-anomaly">Snippet D — “Compute statistics of the anomaly”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#part-2-communication-you-can-see-rechunk-is-an-all-to-all-exchange">Part 2 — Communication you can see: rechunk is an all-to-all exchange</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checklist-before-trusting-llm-written-parallel-code">Checklist before trusting LLM-written parallel code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clean-up">Clean up</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="why-is-this-llm-written-code-slow">
+<h1>Why is this LLM-written code slow?<a class="headerlink" href="#why-is-this-llm-written-code-slow" title="Link to this heading">#</a></h1>
+<p><strong>Session 4 — using LLMs for parallel computing.</strong> About 40 minutes, synthetic data only (no account or download needed).</p>
+<blockquote>
+<div><p><em>These snippets were written by an AI assistant. They run. Are they parallel? Why are they slow? Use the Dask dashboard to find out.</em></p>
+</div></blockquote>
+<p>For each of the four snippets below:</p>
+<ol class="arabic simple">
+<li><p><strong>Run</strong> it (with <code class="docutils literal notranslate"><span class="pre">%%time</span></code>) while the <strong>Dask dashboard</strong> is open (Task Stream, Progress, Workers memory, and the Graph tab).</p></li>
+<li><p><strong>Write your diagnosis</strong> in the markdown cell below it: what do you see in the dashboard? What is the LLM’s mistake?</p></li>
+<li><p>Only then open the <strong>solution</strong> (collapsed <code class="docutils literal notranslate"><span class="pre">&lt;details&gt;</span></code> block), and run the <strong>fixed version</strong>.</p></li>
+</ol>
+<p>Link with the rest of the course: a Dask chunk is a subdomain (session 2), a task is what a rank does, and the scheduler is the one who decides who computes what. An LLM is happy to write the <em>mathematics</em>. It does not know how big your data are, how they are chunked, or how many workers you have, and you do.</p>
+<section id="setup">
+<h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
+<p>We start a local cluster with 4 single-threaded workers, and open the dashboard in another tab (or in the JupyterLab Dask sidebar).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dask</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">dask.array</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">da</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dask.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">Client</span><span class="p">,</span> <span class="n">LocalCluster</span>
+
+<span class="n">cluster</span> <span class="o">=</span> <span class="n">LocalCluster</span><span class="p">(</span><span class="n">n_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">threads_per_worker</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">Client</span><span class="p">(</span><span class="n">cluster</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Dashboard:"</span><span class="p">,</span> <span class="n">client</span><span class="o">.</span><span class="n">dashboard_link</span><span class="p">)</span>
+<span class="n">client</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="synthetic-data">
+<h3>Synthetic data<a class="headerlink" href="#synthetic-data" title="Link to this heading">#</a></h3>
+<p>A fake “sea surface temperature” cube: 100 daily maps of 800 × 800 points (float32, about 256 MB in total), generated lazily with Dask. The random generator is seeded, so the values are reproducible: every time the cube is computed, you get the same numbers.</p>
+<p>We also define two small helpers that you will reuse: <code class="docutils literal notranslate"><span class="pre">describe</span></code> (chunk size, number of chunks and number of tasks) and <code class="docutils literal notranslate"><span class="pre">work</span></code> (a stand-in for a real, moderately expensive calculation).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">NT</span><span class="p">,</span> <span class="n">NY</span><span class="p">,</span> <span class="n">NX</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">800</span><span class="p">,</span> <span class="mi">800</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_cube</span><span class="p">(</span><span class="n">chunks</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Lazy random cube with dims (time, y, x). Deterministic for a given chunking (dask random numbers depend on the chunks)."""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">NT</span><span class="p">,</span> <span class="n">NY</span><span class="p">,</span> <span class="n">NX</span><span class="p">),</span> <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">NT</span><span class="p">)},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sst"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A stand-in for 'some real computation' (element-wise, moderately expensive)."""</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">x</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Chunk size (MB), number of chunks and number of tasks of a lazy xarray / dask object."""</span>
+    <span class="n">arr</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">data</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">)</span> <span class="k">else</span> <span class="n">x</span>
+    <span class="n">n_chunks</span> <span class="o">=</span> <span class="n">arr</span><span class="o">.</span><span class="n">npartitions</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">n_chunks</span><span class="si">}</span><span class="s2"> chunks | ~</span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">nbytes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_chunks</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> MB per chunk | "</span>
+          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">())</span><span class="si">}</span><span class="s2"> tasks in the graph"</span><span class="p">)</span>
+
+
+<span class="n">cube</span> <span class="o">=</span> <span class="n">make_cube</span><span class="p">(</span><span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NY</span><span class="p">,</span> <span class="n">NX</span><span class="p">))</span>  <span class="c1"># one daily map per chunk (about 2.5 MB)</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">cube</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="snippet-a-compute-the-spatial-mean-of-the-work-function-for-every-day">
+<h2>Snippet A — “Compute the spatial mean of the work function for every day”<a class="headerlink" href="#snippet-a-compute-the-spatial-mean-of-the-work-function-for-every-day" title="Link to this heading">#</a></h2>
+<p><strong>Prompt given to the assistant:</strong> <em>“Using xarray and Dask, compute for each of the 100 days the spatial mean of <code class="docutils literal notranslate"><span class="pre">work(sst)</span></code> and return a list of values.”</em></p>
+<p><strong>What the assistant wrote:</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">series_a</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cube</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]):</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">cube</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">t</span><span class="p">))</span>
+    <span class="n">series_a</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">()))</span>   <span class="c1"># .values / float() / .compute() inside the loop</span>
+
+<span class="n">series_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">series_a</span><span class="p">)</span>
+<span class="n">series_a</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Your diagnosis</strong> (what does the Task Stream look like? how many workers are busy? how many <code class="docutils literal notranslate"><span class="pre">compute()</span></code> calls are made?):</p>
+<p><em>write here</em></p>
+<details>
+<summary><b>Solution A</b> (click to reveal)</summary>
+<ul class="simple">
+<li><p>The loop makes <strong>100 separate <code class="docutils literal notranslate"><span class="pre">compute()</span></code> calls</strong>, each with a graph of only a few tasks (one chunk). Dask can only run what is in the graph <em>at that moment</em>, so at any time <strong>one worker works and three are idle</strong>. In the Task Stream you see a sparse, staircase-like pattern with big white gaps.</p></li>
+<li><p>Each call also pays the round trip client → scheduler → worker → client.</p></li>
+<li><p>It is a <strong>serial <code class="docutils literal notranslate"><span class="pre">for</span></code> loop with Dask decoration</strong>. The work is not parallel even though every line “uses Dask”.</p></li>
+<li><p>Rule of thumb: <strong><code class="docutils literal notranslate"><span class="pre">.compute()</span></code>, <code class="docutils literal notranslate"><span class="pre">.values</span></code>, <code class="docutils literal notranslate"><span class="pre">float()</span></code>, <code class="docutils literal notranslate"><span class="pre">np.array()</span></code> or <code class="docutils literal notranslate"><span class="pre">print()</span></code> of a lazy object inside a loop is a red flag.</strong> Build the whole graph first, trigger the computation once.</p></li>
+</ul>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># Fixed: vectorised and lazy, one single compute() for all days</span>
+<span class="n">series_a_fixed</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">cube</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">))</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span><span class="o">.</span><span class="n">values</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same result as the loop:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">series_a</span><span class="p">,</span> <span class="n">series_a_fixed</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="snippet-b-work-on-small-chunks-to-be-memory-safe">
+<h2>Snippet B — “Work on small chunks to be memory-safe”<a class="headerlink" href="#snippet-b-work-on-small-chunks-to-be-memory-safe" title="Link to this heading">#</a></h2>
+<p><strong>Prompt:</strong> <em>“The data are big, so use small chunks to avoid memory problems. Compute the time mean of <code class="docutils literal notranslate"><span class="pre">work(sst)</span></code>.”</em></p>
+<p>For a fair comparison with a serial result, the data now come from a NumPy array of 40 daily maps of 300 × 300 points (about 14 MB). <strong>This one creates a very large graph and can take one to two minutes: be patient, and watch the dashboard.</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">small</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">40</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+<span class="n">expected_b</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">small</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                    <span class="c1"># serial NumPy reference</span>
+
+<span class="c1"># What the assistant wrote:</span>
+<span class="n">tiny</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>          <span class="c1"># 1 x 10 x 10 chunks</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">tiny</span><span class="p">)</span>
+<span class="n">result_tiny</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">tiny</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">result_tiny</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">res_b</span> <span class="o">=</span> <span class="n">result_tiny</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"matches serial result:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res_b</span><span class="p">,</span> <span class="n">expected_b</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Your diagnosis</strong> (number of tasks? size of one chunk? what do the tasks look like in the Task Stream? What is the scheduler doing?):</p>
+<p><em>write here</em></p>
+<details>
+<summary><b>Solution B</b> (click to reveal)</summary>
+<ul class="simple">
+<li><p>Chunks of 1 × 10 × 10 floats are <strong>400 bytes</strong> each. The array has <strong>36 000 chunks</strong>, and the graph has <strong>several hundred thousand tasks</strong> (<code class="docutils literal notranslate"><span class="pre">from_array</span></code> slicing, <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, <code class="docutils literal notranslate"><span class="pre">cos</span></code>, … and the reduction, for every chunk).</p></li>
+<li><p>Each task does almost nothing (microseconds), but the scheduler needs roughly <strong>0.2 to 1 ms per task</strong> for bookkeeping, messaging and serialisation. <strong>Scheduler overhead dominates</strong>: workers are mostly waiting, and the graph itself takes a long time to build and ship.</p></li>
+<li><p>The reasoning “small chunks save memory” is half true: it is the <em>number of chunks in memory at once</em> that matters, not the chunk size. The sweet spot is <strong>chunks of about 100 MB</strong> (typically 10 MB to 1 GB), and <strong>at least a few chunks per worker</strong>, but not millions.</p></li>
+<li><p>MPI analogy: a subdomain of 10 × 10 cells per rank, with a halo exchange at every step. More time is spent communicating than computing.</p></li>
+<li><p>Fix: create the chunks with a reasonable size, or <code class="docutils literal notranslate"><span class="pre">rechunk</span></code> once (merging 36 000 chunks is itself expensive: it is better to choose the right chunks when the array is created or written).</p></li>
+</ul>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">good</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">150</span><span class="p">))</span>   <span class="c1"># 4 chunks of 3.6 MB for this small array</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">good</span><span class="p">)</span>
+<span class="n">res_b_fixed</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">good</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"matches serial result:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res_b_fixed</span><span class="p">,</span> <span class="n">expected_b</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>For this small 14 MB array, even 4 chunks is more than enough. For the 256 MB <code class="docutils literal notranslate"><span class="pre">cube</span></code> of this notebook, 100 MB chunks would give only 3 chunks, so for the exercises we use chunks of a few MB, in order to have at least 4 workers busy. In real life, with a 10 TB dataset, you would use about 100 MB.</p>
+</section>
+<hr class="docutils" />
+<section id="snippet-c-compute-the-90th-percentile-of-temperature-over-time-for-each-pixel">
+<h2>Snippet C — “Compute the 90th percentile of temperature over time, for each pixel”<a class="headerlink" href="#snippet-c-compute-the-90th-percentile-of-temperature-over-time-for-each-pixel" title="Link to this heading">#</a></h2>
+<p><strong>Prompt:</strong> <em>“Compute the 90th percentile over time of the SST at every grid point, with xarray and Dask.”</em></p>
+<p>The cube is stored with <strong>one daily map per chunk</strong> (<code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">800,</span> <span class="pre">800)</span></code>), as in many archives. The assistant noticed that a quantile needs the whole time series of a pixel, and added a <code class="docutils literal notranslate"><span class="pre">.chunk({&quot;time&quot;:</span> <span class="pre">-1})</span></code> to make it work. (Depending on the xarray version, calling <code class="docutils literal notranslate"><span class="pre">quantile</span></code> directly on time-chunked data either raises an error or rechunks behind your back: in both cases the layout has to be fixed, and this is the fix.) <strong>What the assistant wrote:</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># The assistant's "fix": merge all days into one chunk along time</span>
+<span class="n">q_c</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">chunk</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">})</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q_c</span><span class="o">.</span><span class="n">chunks</span><span class="p">)</span>
+<span class="n">res_c</span> <span class="o">=</span> <span class="n">q_c</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="n">res_c</span><span class="o">.</span><span class="n">shape</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Your diagnosis</strong> (how many chunks does the data have <em>after</em> <code class="docutils literal notranslate"><span class="pre">.chunk({&quot;time&quot;:</span> <span class="pre">-1})</span></code>? what are the worker memory bars doing? how many workers are busy during the quantile?):</p>
+<p><em>write here</em></p>
+<details>
+<summary><b>Solution C</b> (click to reveal)</summary>
+<ul class="simple">
+<li><p>The operation is a <strong>per-pixel time series operation</strong>: each pixel needs <em>all</em> its time steps at once (a quantile cannot be assembled from partial results as a mean can). So the core dimension, <code class="docutils literal notranslate"><span class="pre">time</span></code>, must be <strong>in one chunk</strong>.</p></li>
+<li><p>The data were chunked the other way: <strong>by time, with the whole map in every chunk</strong>. <code class="docutils literal notranslate"><span class="pre">.chunk({&quot;time&quot;:</span> <span class="pre">-1})</span></code> does merge the time axis, but since the spatial dimensions remain in one piece too, you get <strong>one single chunk of 100 × 800 × 800 × 4 B = 256 MB</strong> (look at <code class="docutils literal notranslate"><span class="pre">q_c.chunks</span></code>: the spatial dimensions are not split): <strong>one task, one worker busy, three idle</strong>, and the worker memory spikes (the quantile makes copies). The dashboard shows a single long bar in the Task Stream.</p></li>
+<li><p>The point: <strong>chunks must be aligned with the operation.</strong> Reduction over time wants time in one piece, <em>and</em> many chunks in space to feed the workers. The change of layout is a <em>rechunk</em> (an all-to-all communication: every output chunk needs data from every input chunk, a “transpose” or a “gather/scatter” in MPI terms).</p></li>
+<li><p>Fix: <code class="docutils literal notranslate"><span class="pre">.chunk({&quot;time&quot;:</span> <span class="pre">-1,</span> <span class="pre">&quot;y&quot;:</span> <span class="pre">100,</span> <span class="pre">&quot;x&quot;:</span> <span class="pre">100})</span></code>: 64 chunks of 4 MB, all workers busy. Even better: <strong>store the data once with chunks suited to the access pattern</strong> (Zarr, e.g. with <code class="docutils literal notranslate"><span class="pre">rechunker</span></code>), or use a time-series-friendly layout if this is your main use.</p></li>
+</ul>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">q_c_fixed</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">chunk</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"chunks along time/y/x:"</span><span class="p">,</span> <span class="n">q_c_fixed</span><span class="o">.</span><span class="n">chunksizes</span><span class="p">)</span>
+<span class="n">res_c_fixed</span> <span class="o">=</span> <span class="n">q_c_fixed</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same result:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res_c</span><span class="p">,</span> <span class="n">res_c_fixed</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="snippet-d-compute-statistics-of-the-anomaly">
+<h2>Snippet D — “Compute statistics of the anomaly”<a class="headerlink" href="#snippet-d-compute-statistics-of-the-anomaly" title="Link to this heading">#</a></h2>
+<p><strong>Prompt:</strong> <em>“Compute the anomaly with respect to the time mean, then give me its standard deviation, its maximum and its minimum.”</em></p>
+<p><strong>What the assistant wrote:</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">anom</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">cube</span><span class="p">)</span> <span class="o">-</span> <span class="n">work</span><span class="p">(</span><span class="n">cube</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>     <span class="c1"># lazy</span>
+
+<span class="n">std_d</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">anom</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">())</span>
+<span class="n">max_d</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">anom</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">())</span>
+<span class="n">min_d</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">anom</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">compute</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">std_d</span><span class="p">,</span> <span class="n">max_d</span><span class="p">,</span> <span class="n">min_d</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Your diagnosis</strong> (how many times is the whole cube generated and averaged? look at the Task Stream: do you see the same pattern three times?):</p>
+<p><em>write here</em></p>
+<details>
+<summary><b>Solution D</b> (click to reveal)</summary>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">anom</span></code> is a lazy object: <strong>it is not stored anywhere</strong>. Each <code class="docutils literal notranslate"><span class="pre">compute()</span></code> re-executes the <em>entire</em> graph from the beginning: generate the cube, apply <code class="docutils literal notranslate"><span class="pre">work</span></code>, take the time mean (twice, because <code class="docutils literal notranslate"><span class="pre">work(cube)</span></code> is written twice and the graph is not deduplicated), subtract… For <code class="docutils literal notranslate"><span class="pre">std</span></code>, <code class="docutils literal notranslate"><span class="pre">max</span></code> and <code class="docutils literal notranslate"><span class="pre">min</span></code> that is <strong>three full passes</strong> over the data.</p></li>
+<li><p>With data that come from a cloud store (like GLORYS in notebook 1), each pass means downloading again: this is how a 5 s job becomes a 15 s job, or worse.</p></li>
+<li><p>Fix 1: ask for all results <strong>in one call</strong>, so that the shared intermediate is computed only once: <code class="docutils literal notranslate"><span class="pre">dask.compute(a,</span> <span class="pre">b,</span> <span class="pre">c)</span></code>.</p></li>
+<li><p>Fix 2: if you will reuse the intermediate several times (interactive exploration), keep it in the workers’ memory with <strong><code class="docutils literal notranslate"><span class="pre">.persist()</span></code></strong>. This is only possible if it fits in the cluster memory.</p></li>
+<li><p>Also: name the intermediate (<code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">=</span> <span class="pre">work(cube)</span></code>) and use it twice.</p></li>
+</ul>
+</details><div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">work</span><span class="p">(</span><span class="n">cube</span><span class="p">)</span>
+<span class="n">anom</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">w</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
+
+<span class="c1"># Fix 1: one single compute() call, the intermediate result is shared</span>
+<span class="n">std_f</span><span class="p">,</span> <span class="n">max_f</span><span class="p">,</span> <span class="n">min_f</span> <span class="o">=</span> <span class="n">dask</span><span class="o">.</span><span class="n">compute</span><span class="p">(</span><span class="n">anom</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span> <span class="n">anom</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">anom</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">std_f</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">max_f</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">min_f</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># Fix 2: persist the intermediate in the distributed memory, then ask as many questions as you want</span>
+<span class="n">anom_p</span> <span class="o">=</span> <span class="n">anom</span><span class="o">.</span><span class="n">persist</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">anom_p</span><span class="o">.</span><span class="n">std</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">anom_p</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">anom_p</span><span class="o">.</span><span class="n">min</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same as the naive version:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">std_f</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">max_f</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">min_f</span><span class="p">)],</span> <span class="p">[</span><span class="n">std_d</span><span class="p">,</span> <span class="n">max_d</span><span class="p">,</span> <span class="n">min_d</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">del</span> <span class="n">anom_p</span>  <span class="c1"># release the memory held on the workers</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="part-2-communication-you-can-see-rechunk-is-an-all-to-all-exchange">
+<h2>Part 2 — Communication you can see: rechunk is an all-to-all exchange<a class="headerlink" href="#part-2-communication-you-can-see-rechunk-is-an-all-to-all-exchange" title="Link to this heading">#</a></h2>
+<p>So far, the slowness came from <em>how the work was cut up</em>. Now we look at the cost of <strong>moving data between workers</strong>. There are three kinds of parallel work, from cheapest to most expensive in communication:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind</p></th>
+<th class="head"><p>Example</p></th>
+<th class="head"><p>Communication</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Embarrassingly parallel</strong></p></td>
+<td><p>one task per file, or one task per fish tag (as in pangeo-fish: each tag is processed independently)</p></td>
+<td><p><strong>None.</strong> Workers never talk to each other.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Tightly coupled</strong></p></td>
+<td><p>MPI domain decomposition (<code class="docutils literal notranslate"><span class="pre">MARS</span></code>, notebook 1, <code class="docutils literal notranslate"><span class="pre">map_overlap</span></code>): at every time step, each rank exchanges a <strong>halo</strong> with its neighbours</p></td>
+<td><p><strong>Small but frequent</strong>: neighbour-to-neighbour, at every step, with a synchronisation.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>All-to-all</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rechunk</span></code>, transpose, global sort, <code class="docutils literal notranslate"><span class="pre">MPI_Alltoall</span></code></p></td>
+<td><p><strong>Every worker sends a piece to every other worker</strong>, and the total volume is the size of the data.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The third kind is the one that hurts: it cannot be hidden, its cost grows with the data size <em>and</em> with the number of workers, and it shows on the dashboard.</p>
+<p>For this part we use a smaller cube (200 × 400 × 400 float32, about 128 MB) so that everything fits comfortably in the memory of 4 small workers. It is stored <strong>by time</strong> (one map per chunk), the typical archive layout, which is good for <em>maps</em> and bad for <em>time series</em>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">NT2</span><span class="p">,</span> <span class="n">NY2</span><span class="p">,</span> <span class="n">NX2</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="mi">400</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_cube2</span><span class="p">(</span><span class="n">chunks</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Same idea as make_cube, smaller. Deterministic for a given chunking: build it once, then rechunk."""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">da</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="n">NT2</span><span class="p">,</span> <span class="n">NY2</span><span class="p">,</span> <span class="n">NX2</span><span class="p">),</span> <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="n">coords</span><span class="o">=</span><span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">NT2</span><span class="p">)},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sst"</span><span class="p">)</span>
+
+
+<span class="n">cube_t</span> <span class="o">=</span> <span class="n">make_cube2</span><span class="p">(</span><span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">NY2</span><span class="p">,</span> <span class="n">NX2</span><span class="p">))</span>   <span class="c1"># chunked by time: 200 chunks of 0.64 MB</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">cube_t</span><span class="p">)</span>
+
+<span class="c1"># Per-pixel time-series analysis needs time in ONE chunk, and space split in many chunks</span>
+<span class="n">target</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="mi">100</span><span class="p">}</span>   <span class="c1"># 16 chunks of 200 x 100 x 100 (8 MB)</span>
+<span class="n">cube_s</span> <span class="o">=</span> <span class="n">cube_t</span><span class="o">.</span><span class="n">chunk</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+<span class="n">describe</span><span class="p">(</span><span class="n">cube_s</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"tasks added by the rechunk alone:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cube_s</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">())</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cube_t</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">__dask_graph__</span><span class="p">()))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Before running the next cell:</strong> open the dashboard, look at the <em>Task Stream</em>, the <em>Bytes stored</em> panel (one bar per worker) and the <em>Progress</em> panel. Transfers between workers appear as <strong>red bars</strong> in the Task Stream (named <code class="docutils literal notranslate"><span class="pre">transfer</span></code> / <code class="docutils literal notranslate"><span class="pre">gather-dep</span></code>), and the memory of every worker grows <strong>at the same time</strong>, because each of them holds a piece of every input chunk.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># (0) Default rechunk ("tasks" method): all-to-all through the scheduler's task graph</span>
+<span class="n">res_tasks</span> <span class="o">=</span> <span class="n">cube_s</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">res_tasks</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># (b) Peer-to-peer rechunk: workers exchange the pieces directly, in a streamed way, with a much smaller graph.</span>
+<span class="c1"># Needs a recent dask/distributed (and pyarrow), hence the try/except.</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">cube_p2p</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>
+        <span class="n">cube_t</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">rechunk</span><span class="p">((</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="s2">"p2p"</span><span class="p">),</span>
+        <span class="n">dims</span><span class="o">=</span><span class="n">cube_t</span><span class="o">.</span><span class="n">dims</span><span class="p">,</span> <span class="n">coords</span><span class="o">=</span><span class="n">cube_t</span><span class="o">.</span><span class="n">coords</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"sst"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">describe</span><span class="p">(</span><span class="n">cube_p2p</span><span class="p">)</span>
+    <span class="n">res_p2p</span> <span class="o">=</span> <span class="n">cube_p2p</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"p2p gives the same result:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res_tasks</span><span class="p">,</span> <span class="n">res_p2p</span><span class="p">))</span>
+<span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>   <span class="c1"># old dask, missing pyarrow, ...</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"p2p rechunk not available here:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><em>p2p</em> = <strong>peer-to-peer shuffle</strong>. With the default <code class="docutils literal notranslate"><span class="pre">&quot;tasks&quot;</span></code> method, the graph contains one task per (input chunk, output chunk) pair, so the number of tasks grows like <em>N_in x N_out</em> and the scheduler becomes the bottleneck. With <code class="docutils literal notranslate"><span class="pre">&quot;p2p&quot;</span></code>, the scheduler only sees a few tasks (“transfer” then “barrier” then “unpack”), and the workers push the data directly to each other. Compare the number of tasks printed above, and the Task Stream: this is the same exchange, handled more cleverly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="o">%%time</span>
+<span class="c1"># (a) Store the data once with the chunks the analysis needs, then read it: no shuffle at analysis time.</span>
+<span class="c1"># The rechunk (shuffle) is paid ONCE, when writing; every later analysis reads the right layout directly.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+    <span class="n">store</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"cube_space_chunks.zarr"</span><span class="p">)</span>
+    <span class="n">cube_t</span><span class="o">.</span><span class="n">chunk</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">()</span><span class="o">.</span><span class="n">to_zarr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">)</span>    <span class="c1"># one shuffle here, then time is in one chunk on disk</span>
+
+    <span class="n">cube_z</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_zarr</span><span class="p">(</span><span class="n">store</span><span class="p">)[</span><span class="s2">"sst"</span><span class="p">]</span>
+    <span class="n">describe</span><span class="p">(</span><span class="n">cube_z</span><span class="p">)</span>
+    <span class="n">res_zarr</span> <span class="o">=</span> <span class="n">cube_z</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"same result as the rechunked cube:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">res_tasks</span><span class="p">,</span> <span class="n">res_zarr</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Questions</strong> (look at the dashboard and at the task counts printed above):</p>
+<ol class="arabic simple">
+<li><p>Which chunking would you choose if you mostly make <strong>maps</strong> (one date, the whole region)? And if you mostly extract <strong>time series</strong> (one pixel or one small area, all dates)?</p></li>
+<li><p>In the run above, where did the <strong>red transfer bars</strong> and the memory growth come from, and why are they absent when the data are read from the Zarr store with the right chunks?</p></li>
+<li><p>In pangeo-fish, the data are chunked by time for some steps and by space for others, and the code rechunks between the two. Why?</p></li>
+</ol>
+<details>
+<summary><b>Answers, Part 2</b> (click to reveal)</summary>
+<ol class="arabic simple">
+<li><p><strong>Maps</strong>: one chunk per time step, or a few, with the full (or large) spatial extent: <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">ny,</span> <span class="pre">nx)</span></code>. <strong>Time series</strong>: the whole time axis in one chunk and small spatial tiles: <code class="docutils literal notranslate"><span class="pre">(nt,</span> <span class="pre">100,</span> <span class="pre">100)</span></code>. No layout is good for both; choose for your main access pattern, or keep two copies.</p></li>
+<li><p>Rechunking from <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">400,</span> <span class="pre">400)</span></code> to <code class="docutils literal notranslate"><span class="pre">(200,</span> <span class="pre">100,</span> <span class="pre">100)</span></code> means that <strong>every output chunk is made of a slice of each of the 200 input chunks</strong>, which are spread over all workers: every worker must send data to every other one (all-to-all). That is what the red bars are, and the memory grows because the pieces wait in memory until the output chunk is assembled. With the Zarr store already in the right layout, each worker reads <em>its own</em> chunks directly from storage: no worker-to-worker traffic, which is the embarrassingly parallel case. The exchange was not avoided by magic: it was paid <strong>once</strong>, when the data were written (or by whoever produced the data), instead of at every analysis.</p></li>
+<li><p>Some steps work <strong>per pixel over time</strong> (they need the whole time series of a pixel: time in one chunk), others work <strong>per time step over space</strong> (they need the whole map or neighbouring pixels: space in one or few chunks, as for the halo exchange of notebook 1). Switching between the two is an all-to-all communication, so a good pipeline rechunks <strong>as rarely as possible</strong>, once between two phases, and uses <code class="docutils literal notranslate"><span class="pre">p2p</span></code> for the big ones. And the “one task per fish tag” part, which needs no communication, scales almost perfectly.</p></li>
+</ol>
+</details></section>
+<hr class="docutils" />
+<section id="checklist-before-trusting-llm-written-parallel-code">
+<h2>Checklist before trusting LLM-written parallel code<a class="headerlink" href="#checklist-before-trusting-llm-written-parallel-code" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Run small first.</strong> Test on a tiny subset (one chunk, a few time steps) before running on the whole dataset.</p></li>
+<li><p><strong>Compare with the serial result.</strong> <code class="docutils literal notranslate"><span class="pre">np.allclose(parallel_result,</span> <span class="pre">numpy_result)</span></code> on a subset. Parallel code that runs is not parallel code that is right (see the halo exchange in notebook 1).</p></li>
+<li><p><strong>Watch the dashboard.</strong> Are all workers busy? Is the Task Stream dense, or full of white gaps? Does the worker memory stay below the limit? Are there long single tasks?</p></li>
+<li><p><strong>Count the tasks</strong>: <code class="docutils literal notranslate"><span class="pre">len(x.__dask_graph__())</span></code>. Tens of thousands is fine, hundreds of thousands or more usually means chunks that are too small.</p></li>
+<li><p><strong>Check the chunk sizes</strong>: aim for about 100 MB per chunk (<code class="docutils literal notranslate"><span class="pre">x.chunksize</span></code>, <code class="docutils literal notranslate"><span class="pre">x.nbytes</span> <span class="pre">/</span> <span class="pre">x.npartitions</span></code>), and at least a few chunks per worker.</p></li>
+<li><p><strong>Look for <code class="docutils literal notranslate"><span class="pre">.compute()</span></code>, <code class="docutils literal notranslate"><span class="pre">.values</span></code>, <code class="docutils literal notranslate"><span class="pre">float()</span></code>, <code class="docutils literal notranslate"><span class="pre">np.array(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">.load()</span></code> inside loops or in the middle of a pipeline</strong>: compute once, at the end.</p></li>
+<li><p><strong>Align the chunks with the operation</strong>: a reduction over one dimension wants that dimension in few chunks… or not at all (time mean: any chunking works; time quantile, FFT, per-pixel fit: the whole time axis in one chunk).</p></li>
+<li><p><strong>Is an intermediate used more than once?</strong> Share it (<code class="docutils literal notranslate"><span class="pre">dask.compute(a,</span> <span class="pre">b)</span></code>) or <code class="docutils literal notranslate"><span class="pre">.persist()</span></code> it.</p></li>
+<li><p><strong>Ask the LLM to explain the chunking and the communication</strong>: <em>“how is this decomposed, what is exchanged, where are the synchronisation points?”</em> If it cannot answer, you cannot trust the code.</p></li>
+</ol>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Symptom on the dashboard</p></th>
+<th class="head"><p>Likely cause</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>One worker busy, three idle</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">compute()</span></code> in a loop, or a single giant chunk</p></td>
+</tr>
+<tr class="row-odd"><td><p>Workers mostly white, huge number of tiny tasks</p></td>
+<td><p>chunks too small</p></td>
+</tr>
+<tr class="row-even"><td><p>Workers’ memory bars in orange/red, spilling to disk</p></td>
+<td><p>chunks too big, or too much <code class="docutils literal notranslate"><span class="pre">persist()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Same pattern repeated several times</p></td>
+<td><p>an intermediate recomputed from scratch</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Delegating to an LLM is, in the end, the same exercise as everything else in this course: <strong>decompose the work, decide what to communicate, synchronise, and check the result</strong>. The LLM writes the code, but you still design the decomposition.</p>
+</section>
+<section id="clean-up">
+<h2>Clean up<a class="headerlink" href="#clean-up" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+<span class="n">cluster</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "pangeo-fish"
+        },
+        kernelOptions: {
+            name: "pangeo-fish",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'pangeo-fish'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="llm-parallel-computing.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Delegating to LLM agents is parallel computing</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cubes-and-clouds.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Hands-on 5: Cubes and Clouds (self-paced, certificate)</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#setup">Setup</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#synthetic-data">Synthetic data</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-a-compute-the-spatial-mean-of-the-work-function-for-every-day">Snippet A — “Compute the spatial mean of the work function for every day”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-b-work-on-small-chunks-to-be-memory-safe">Snippet B — “Work on small chunks to be memory-safe”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-c-compute-the-90th-percentile-of-temperature-over-time-for-each-pixel">Snippet C — “Compute the 90th percentile of temperature over time, for each pixel”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#snippet-d-compute-statistics-of-the-anomaly">Snippet D — “Compute statistics of the anomaly”</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#part-2-communication-you-can-see-rechunk-is-an-all-to-all-exchange">Part 2 — Communication you can see: rechunk is an all-to-all exchange</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checklist-before-trusting-llm-written-parallel-code">Checklist before trusting LLM-written parallel code</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clean-up">Clean up</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Tina Odaka
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
