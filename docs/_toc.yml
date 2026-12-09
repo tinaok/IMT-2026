@@ -8,7 +8,6 @@ parts:
       - file: jupyterlab-basics
   - caption: Session 1 — Cut the ocean
     chapters:
-      - file: hands-on-1-cut-it-yourself
       - file: three-kinds-of-parallelism
   - caption: Session 2 — Cut the data
     chapters:
