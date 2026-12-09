@@ -23,13 +23,12 @@ Lecture and hands-on alternate in every session.
 | 12:15–13:30 | lunch | |
 | 13:30–14:45 | **S3 Cut the Earth** | HEALPix, GRID4EARTH, pangeo-fish demo |
 | 14:45–15:00 | break | |
-| 15:00–16:15 | **S4 Cut the work** | Open science, parallel computing with LLM agents |
+| 15:00–16:15 | **S4 Cut the work** | Open science, parallel computing with LLM agents, then **Cubes and Clouds** (45 min, certificate) |
 
 ## What to bring
 
 - A laptop with a web browser. Nothing to install.
-- Your accounts, created **before** the course: see {doc}`users-getting-started` (EGI Check-in, `vo.pangeo.eu`, Copernicus Marine).
-- Pen and paper for the first hands-on.
+- Your accounts, created **before** the course: see {doc}`users-getting-started` (EGI Check-in, `vo.pangeo.eu`, Copernicus Marine, EO College, Copernicus Data Space Ecosystem).
 
 ## Materials
 

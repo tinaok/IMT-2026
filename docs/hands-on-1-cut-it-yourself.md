@@ -1,6 +1,6 @@
 # Hands-on 1: Cut it yourself
 
-*10 minutes, pen and paper.* Why does *how* you cut decide *how much you talk*?
+*In class: a two-minute question, no computing.* You have already written MPI in this module, so we do not redo it here. We only ask: why does *how* you cut decide *how much you talk*? The exercise below is optional, for after the course.
 
 ## The idea
 
