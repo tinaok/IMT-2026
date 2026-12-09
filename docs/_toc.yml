@@ -23,7 +23,6 @@ parts:
   - caption: Session 3 — Cut the Earth
     chapters:
       - file: healpix-grid4earth
-      - file: pangeo-fish
   - caption: Session 4 — Cut the work
     chapters:
       - file: llm-parallel-computing

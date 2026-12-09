@@ -23,7 +23,7 @@ A **Discrete Global Grid System (DGGS)** divides the whole sphere into cells ide
 
 ## Hands-on
 
-The HEALPix section (section 5) of {doc}`01-glorys-xarray-dask-zarr-healpix` is the hands-on: regrid GLORYS to HEALPix, plot with xdggs, and save as Zarr. This is the same kind of file that pangeo-fish produces. See also {doc}`pangeo-fish`.
+The HEALPix section (section 5) of {doc}`01-glorys-xarray-dask-zarr-healpix` is the hands-on: regrid GLORYS to HEALPix, plot with xdggs, and save as Zarr.
 
 ## The three questions, on the Earth
 

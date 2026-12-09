@@ -10,10 +10,10 @@ Before choosing a tool, ask: **which kind of problem is mine?**
 
 Speed-up is **easy** for the first kind, **earned** for the second, and **expensive** for the third.
 
-## In today's fish use case
+## Examples
 
-- **Across fish**: each tag is an independent job (first kind). See {doc}`pangeo-fish`.
-- **Inside one fish**: rechunking between time and space (third kind).
-- **MARS** is the second kind.
+- **First kind**: the same analysis on many independent files, or on many fish tags.
+- **Second kind**: MARS, the ocean model of this morning.
+- **Third kind**: rechunking a dataset between time and space.
 
 You will learn to read the Dask dashboard in {doc}`dask_introduction`, and you will see the third kind there (red bars = data moving between workers) in the part "Communication you can see" of {doc}`02-why-is-this-llm-code-slow`.
