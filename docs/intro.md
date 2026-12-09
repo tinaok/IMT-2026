@@ -28,7 +28,7 @@ Lecture and hands-on alternate in every session.
 ## What to bring
 
 - A laptop with a web browser. Nothing to install.
-- Your accounts, created **before** the course: see {doc}`users-getting-started` (EGI Check-in, `vo.pangeo.eu`, Copernicus Marine, EO College, Copernicus Data Space Ecosystem).
+- Your accounts, created at the start of the course: see {doc}`users-getting-started` (EGI Check-in, `vo.pangeo.eu`, Copernicus Marine, EO College, Copernicus Data Space Ecosystem).
 
 ## Materials
 

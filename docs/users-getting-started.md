@@ -1,6 +1,6 @@
-# Registration (to do before the course)
+# Registration (the first thing we do)
 
-The hands-on sessions run in the cloud, on [Pangeo@EOSC](https://pangeo-data.github.io/pangeo-eosc/). **Please do the three steps below the evening before the course.** They are free and take about 15 minutes.
+The hands-on sessions run in the cloud, on [Pangeo@EOSC](https://pangeo-data.github.io/pangeo-eosc/). **We do the steps below together at the very start of the course.** They are free and take about 15 minutes. The lecturer approves your request during the first break, and we use Pangeo@EOSC from 11:00.
 
 ::::{grid} 1 1 3 3
 :gutter: 3
@@ -16,7 +16,7 @@ Sign in with ORCID (create one first if needed).
 :link: step2-vo
 :link-type: ref
 
-Paste one sentence in the reason field. Approval is manual, so do it early.
+Paste one sentence in the reason field. The lecturer approves it during the first break.
 :::
 
 :::{grid-item-card} 3. Copernicus Marine account
@@ -50,7 +50,7 @@ You must be a member of the Virtual Organisation `vo.pangeo.eu`.
 3. Check and click `Submit`.
 
 :::{warning}
-Requests are approved **by hand** by the lecturer. You cannot log in to Pangeo@EOSC until you are approved, so please apply **early**. EGI sends you an email when you are approved.
+Requests are approved **by hand** by the lecturer. You cannot log in to Pangeo@EOSC until you are approved, so submit your request before the first break. EGI sends you an email when you are approved.
 :::
 
 (step3-cmems)=
@@ -64,15 +64,15 @@ The notebook downloads ocean model data (GLORYS global ocean physics reanalysis)
 
 In the first notebook you will be asked once for the username and password (`copernicusmarine.login()`). They are stored in `~/.copernicusmarine/.copernicusmarine-credentials` in your persistent home directory on Pangeo@EOSC.
 
-## Optional: accounts for Cubes and Clouds
+## Step 4: accounts for Cubes and Clouds
 
-For the last part of the day ({doc}`cubes-and-clouds`, a free MOOC with a certificate), create free accounts on:
+For the last part of the day ({doc}`cubes-and-clouds`, a free MOOC whose certificate validates this part of the module), create free accounts on:
 
 - [EO College](https://eo-college.org/courses/cubes-and-clouds/)
 - the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu)
 
 ## Done
 
-Once approved, you can already try the launch link of {doc}`pangeo-eosc` to save time on the day. If something fails, open an [issue](https://github.com/tinaok/IMT-2026/issues) or tell the lecturer.
+Once approved (EGI sends you an email), use the launch link of {doc}`pangeo-eosc`. If something fails, open an [issue](https://github.com/tinaok/IMT-2026/issues) or tell the lecturer.
 
 The general Pangeo@EOSC guide is [here](https://pangeo-data.github.io/pangeo-eosc/users/users-getting-started.html).
