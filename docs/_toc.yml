@@ -10,7 +10,6 @@ parts:
     chapters:
       - file: hands-on-1-cut-it-yourself
       - file: three-kinds-of-parallelism
-      - file: mpi-humain
   - caption: Session 2 — Cut the data
     chapters:
       - file: 01-glorys-xarray-dask-zarr-healpix

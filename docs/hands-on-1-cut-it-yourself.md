@@ -56,5 +56,3 @@ Blocks: halo $2(1000/P_i + 800/P_j) = 3600/\sqrt{P}$, so the ratio is $3600/\sqr
 
 - Why do the MARS slides cut only along j?
 - Which cut would you choose for a Dask array, and why? (See {doc}`01-glorys-xarray-dask-zarr-healpix`.)
-
-Optional unplugged follow-up: {doc}`mpi-humain`.
