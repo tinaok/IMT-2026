@@ -64,9 +64,9 @@ The notebook downloads ocean model data (GLORYS global ocean physics reanalysis)
 
 In the first notebook you will be asked once for the username and password (`copernicusmarine.login()`). They are stored in `~/.copernicusmarine/.copernicusmarine-credentials` in your persistent home directory on Pangeo@EOSC.
 
-## Step 4: accounts for Cubes and Clouds
+## In the afternoon: accounts for Cubes and Clouds
 
-For the last part of the day ({doc}`cubes-and-clouds`, a free MOOC whose certificate validates this part of the module), create free accounts on:
+Not now: we create these together in the afternoon, for the last part of the day ({doc}`cubes-and-clouds`, a free MOOC with a certificate). They are free accounts on:
 
 - [EO College](https://eo-college.org/courses/cubes-and-clouds/)
 - the [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu)
