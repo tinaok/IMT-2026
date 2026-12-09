@@ -24,11 +24,11 @@ parts:
       - file: healpix-grid4earth
   - caption: Session 4 — Cut the work
     chapters:
+      - file: open-science
       - file: llm-parallel-computing
       - file: 02-why-is-this-llm-code-slow
         title: "Why is this LLM code slow?"
       - file: cubes-and-clouds
-      - file: open-science
   - caption: Going further
     chapters:
       - file: afterword/resources

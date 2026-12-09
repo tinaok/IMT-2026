@@ -2,6 +2,15 @@
 
 The hands-on sessions run in the cloud, on [Pangeo@EOSC](https://pangeo-data.github.io/pangeo-eosc/). **We do the steps below together at the very start of the course.** They are free and take about 15 minutes. The lecturer approves your request during the first break, and we use Pangeo@EOSC from 11:00.
 
+## What are you registering for?
+
+This morning's supercomputers (HPC) are one machine in one centre: you ask that centre for an account. The cloud we use today is the other way of sharing computers: many centres in many countries, joined in a federation.
+
+- **EGI** is the European federation of research computing centres. It grew out of the computing *grid* built to process the data of CERN's Large Hadron Collider. **EGI Check-in** is its single login: one identity (here, your ORCID) for all the centres.
+- **EOSC**, the European Open Science Cloud, is the European Union's umbrella for research data and services. EGI provides computing resources to it.
+- A **Virtual Organisation** (VO) is a group of users who share resources in the federation. Ours is `vo.pangeo.eu`.
+- **Pangeo@EOSC** is a JupyterHub with Dask, run by the Pangeo community on cloud resources provided through EGI. See {doc}`pangeo`.
+
 ::::{grid} 1 1 3 3
 :gutter: 3
 
